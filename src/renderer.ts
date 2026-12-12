@@ -36,6 +36,8 @@ export class VillageRenderer {
   private ambientSprites:Sprite[]=[];
   private arrivalSprite=new Sprite();
   private playing=false;
+  private renderDepth=0;
+  private renderPending=false;
   private trees=new Map<Season,Texture>();
   private frames:Texture[][][]=[];
   private characterAtlas:Texture|undefined;
@@ -194,7 +196,7 @@ export class VillageRenderer {
     const monument=this.sceneBackdrop?{x:width*.435,base:height*.78,size:Math.min(width*.16,height*.20)}:getMonumentLayout(width,height);
     this.monument.position.set(monument.x,monument.base);this.monument.width=monument.size;this.monument.height=monument.size;this.monument.zIndex=monument.base;
     this.glow.position.set(layout.x,layout.base-layout.size*.35);this.glow.width=layout.size*.85;this.glow.height=layout.size*.85;this.glow.zIndex=layout.base+.01;
-    this.renderState();this.app.render();
+    this.renderOnce();
   }
 
   private clearScenery() {
@@ -224,7 +226,7 @@ export class VillageRenderer {
     if(this.dead||this.sceneBackdrop===source)return;
     this.sceneBackdrop=source;this.setTheme();
   }
-  setGlow(enabled:boolean) {this.glowEnabled=enabled;this.renderState();this.app.render();}
+  setGlow(enabled:boolean) {this.glowEnabled=enabled;this.renderOnce();}
   setLabels(labels:VillageLabels) {this.labels=labels;this.renderOnce();}
   hitVisitor(x:number,y:number) {
     const bounds=this.app.canvas.getBoundingClientRect();
@@ -341,8 +343,21 @@ export class VillageRenderer {
   celebrateArrival(){if(this.playing&&this.effectAtlas&&this.effects.celebrate())this.renderOnce();}
 
 
-  renderOnce() {if(this.dead)return;this.renderState();this.app.render();}
-  play(active:boolean) {if(this.dead)return;this.playing=active;if(!active)this.effects.clearBurst();active?this.app.start():this.app.stop();this.renderOnce();}
+  /** Coalesce synchronous setters without delaying the frame beyond their caller. */
+  batchUpdates(update:()=>void) {
+    this.renderDepth++;
+    try {update();}
+    finally {
+      this.renderDepth--;
+      if(this.renderDepth===0&&this.renderPending){this.renderPending=false;this.renderOnce();}
+    }
+  }
+  renderOnce() {
+    if(this.dead)return;
+    if(this.renderDepth>0){this.renderPending=true;return;}
+    this.renderState();this.app.render();
+  }
+  play(active:boolean) {if(this.dead||this.playing===active)return;this.playing=active;if(!active)this.effects.clearBurst();active?this.app.start():this.app.stop();this.renderOnce();}
   destroy() {
     if(this.dead)return;this.dead=true;
     this.clearScenery();

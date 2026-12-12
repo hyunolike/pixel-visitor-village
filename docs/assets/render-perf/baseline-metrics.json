@@ -1,0 +1,109 @@
+{
+  "condition": {
+    "url": "http://127.0.0.1:5224/examples/blog.html",
+    "width": 1024,
+    "height": 900,
+    "paused": true,
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "network": "local preview, warm assets, unthrottled",
+    "kind": "synthetic attribute-update workload; not user INP or field data"
+  },
+  "results": [
+    {
+      "run": 0,
+      "name": "samePlayback",
+      "operations": 100,
+      "gpuDraws": 100,
+      "statePasses": 100,
+      "milliseconds": 2.5
+    },
+    {
+      "run": 0,
+      "name": "glowToggle",
+      "operations": 20,
+      "gpuDraws": 60,
+      "statePasses": 60,
+      "milliseconds": 1.7999999523162842
+    },
+    {
+      "run": 0,
+      "name": "seasonChange",
+      "operations": 10,
+      "gpuDraws": 31,
+      "statePasses": 31,
+      "milliseconds": 226.89999997615814
+    },
+    {
+      "run": 0,
+      "name": "sameCount",
+      "operations": 20,
+      "gpuDraws": 40,
+      "statePasses": 40,
+      "milliseconds": 7.400000095367432
+    },
+    {
+      "run": 1,
+      "name": "samePlayback",
+      "operations": 100,
+      "gpuDraws": 100,
+      "statePasses": 100,
+      "milliseconds": 2.299999952316284
+    },
+    {
+      "run": 1,
+      "name": "glowToggle",
+      "operations": 20,
+      "gpuDraws": 60,
+      "statePasses": 60,
+      "milliseconds": 1.7999999523162842
+    },
+    {
+      "run": 1,
+      "name": "seasonChange",
+      "operations": 10,
+      "gpuDraws": 30,
+      "statePasses": 30,
+      "milliseconds": 197.70000004768372
+    },
+    {
+      "run": 1,
+      "name": "sameCount",
+      "operations": 20,
+      "gpuDraws": 40,
+      "statePasses": 40,
+      "milliseconds": 3.200000047683716
+    },
+    {
+      "run": 2,
+      "name": "samePlayback",
+      "operations": 100,
+      "gpuDraws": 100,
+      "statePasses": 100,
+      "milliseconds": 2.399999976158142
+    },
+    {
+      "run": 2,
+      "name": "glowToggle",
+      "operations": 20,
+      "gpuDraws": 60,
+      "statePasses": 60,
+      "milliseconds": 1.899999976158142
+    },
+    {
+      "run": 2,
+      "name": "seasonChange",
+      "operations": 10,
+      "gpuDraws": 30,
+      "statePasses": 30,
+      "milliseconds": 199.79999995231628
+    },
+    {
+      "run": 2,
+      "name": "sameCount",
+      "operations": 20,
+      "gpuDraws": 40,
+      "statePasses": 40,
+      "milliseconds": 3.3000000715255737
+    }
+  ]
+}

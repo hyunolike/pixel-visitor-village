@@ -1,5 +1,9 @@
 # 방문자 픽셀 위젯 설계 초안
 
+## 2026-12-12 캐릭터 다양화
+
+[실행 계획](character-diversity-plan.md)에 따라16종과14프레임을 기본/축소 아틀라스에 미리 만든다. 쉬는 주기 가운데에서 책/카메라/둘러보기 프레임을 ID와 모델 시간으로 선택하며 이동 주기와 상호작용 우선순위는 유지한다. 기존8종의 프레임0~7은 보존한다. 위젯 repository 앵커/CSS를 제거하고 서비스 링크와 label 입력 호환성은 유지한다.
+
 ## 2026-11-25 자동 배포와 릴리즈
 
 기존 Pages Direct Upload는 유지하고 GitHub Actions에서 CI→검증 산출물 업로드→production 업로드→공개 해시 검사→GitHub Release로 이어진다. 대안인 새 Git 통합 Pages 프로젝트는 URL/설정 이전이 필요해 채택하지 않는다. PR/main 공통 verify job은 contents:read만 가진다. main publish job만 배포 Secret과 contents:write를 쓰며 단일 concurrency로 순차 처리한다. 빌드별 deployment.json으로 메인 별칭을 식별하고 manifest의 모든 배포 파일을 고유 URL에서 검사한다. 계정 OAuth는 CI에 저장하지 않는다. [구현/검증 계획](ci-release-plan.md)을 따른다.
@@ -430,3 +434,8 @@ The Web Component owns the existing guarded scene loader for illustrated (public
 ## Installed widget pixel effects
 
 The user requested installing pixelfx and improving the blog-installed widget. VV-FX-001–005, design, interfaces, implementation tasks and acceptance are in [pixelfx-plan.md](pixelfx-plan.md). Scope is restrained arrival and seasonal effects on the actual standalone widget; no homepage redesign or production promotion.
+
+
+## 2026-12-12 동기 렌더 배치
+
+[성능 후속 계획](render-performance-plan.md)의 VV-PERF-001~003을 적용한다. Renderer의 내부 중첩 배치는 렌더 요청만 모아 최외곽 finally에서 한 번 그린다. ticker의 정상 프레임과 독립 이미지/resize 갱신은 유지하며, 재생 상태가 같으면 start/stop과 그리기를 반복하지 않는다. 속성 처리/초기 설정/재생 조건을 배치하고 외부 change/ready 이벤트는 Canvas 갱신 후 발생한다. microtask나 requestAnimationFrame 지연으로 동기 관찰 계약을 바꾸지 않는다.

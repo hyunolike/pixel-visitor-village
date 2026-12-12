@@ -251,7 +251,6 @@ async function loadPreview() {
     preview.labels = messages[locale].village;
     preview.setAttribute('count', '24');
     preview.setAttribute('season', selectedSeason);
-    preview.setAttribute('repository-link', 'badge');
     preview.setAttribute('data-map-scene', '');
     preview.toggleAttribute('paused', paused);
     preview.addEventListener('village-ready', () => {

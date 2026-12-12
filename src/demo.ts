@@ -86,13 +86,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = /* HTML */ ` <articl
         </div>
       </div>
       <div class="world-wrap">
-        <visitor-village
-          data-map-scene
-          interactive
-          repository-link="badge"
-          count="12"
-          season="summer"
-        ></visitor-village>
+        <visitor-village data-map-scene interactive count="12" season="summer"></visitor-village>
         <p class="scene-loading" id="scene-loading" role="status">마을 문을 열고 있어요…</p>
         <div class="map-landmarks" aria-label="마을의 장소">
           <a id="map-install" class="map-landmark" data-install href="./install.html?season=summer"

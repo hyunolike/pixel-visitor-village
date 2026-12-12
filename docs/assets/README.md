@@ -144,3 +144,13 @@ cohesive-art/는2026-11-26 픽셀 격자·팔레트·명암 마감의 실제 Chr
 Installed-widget correction: `cohesive-art/blog-installed-{1000,390,320}.png` and `blog-widget-{spring,summer,autumn,winter,christmas}.png` capture the actual independent module in a synthetic blog article on the public preview. `blog-capture.json` records anonymous interactions and viewport checks. Earlier homepage comparisons are historical.
 
 `pixelfx/` records three authored motif passes with the actual pixelfx renderer, source/export hashes and live standalone-widget captures at1000/390/320px. The synthetic +1 button exercises the real cumulative-count update; no individual visitor identity or private Tistory skin is used.
+
+## 중복 렌더링 측정
+
+`render-perf/`는 2026-12-12 운영 `cf47d0c` 대비 로컬 최적화의 반복 측정과 정지 Canvas 비교 해시다. `baseline-metrics.json`과 `after-metrics.json`의 `gpuDraws`는 `app.render()` 호출 수이며 드라이버 수준 GPU draw-call 수가 아니다. `pixel-comparison.json`은 고정 난수/정지/모션 줄이기 조건에서 다섯 계절×두 배경 PNG가 각각 같은 SHA-256인지 기록한다. 원본 PNG와 실행 스크립트는 로컬 임시 산출물이다. [조건과 한계](../features/visitor-village/reviews/render-performance-2026-12-12.md)를 함께 본다.
+
+## 캐릭터16종과 쉬는 행동
+
+`character-diversity/cast.png`와 `actions.png`는 2026-12-12 `src/characters.ts`의 자체 RGBA 버퍼를 실제 Chrome Canvas로 배치한 원화 검토 시트다. 기본 그림은20×28이며 확대 시 보간하지 않는다. 외부 게임 그림과 생성 이미지는 사용하지 않았다. `conditions.json`에 방향/배율을 기록한다. 기존8종의 프레임0~7은 픽셀 해시 회귀로 보존한다.
+
+같은 폴더의 `widget-{1000,390,320}.png`는 로컬 production 독립 모듈을 합성 블로그 예제에서 실행한 실제 Chrome 캡처다. 시연용32명, 정지/모션 줄이기/효과 끄기 조건이며 `widget-check.json`이 준비 상태/종류/내부 링크0개/가로 넘침을 기록한다. 실제 티스토리나 iPhone 실기기 검증을 뜻하지 않는다. `render-perf/`의 화면 동일성 비교는 캐릭터를 늘리기 전 렌더 최적화 시점의 증거다.
