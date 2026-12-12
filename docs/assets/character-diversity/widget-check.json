@@ -1,0 +1,36 @@
+{
+  "kind": "actual local production standalone widget in the synthetic blog example; not real Tistory or iPhone",
+  "errors": [],
+  "screens": [
+    {
+      "viewport": 1000,
+      "width": 758,
+      "height": 420,
+      "ready": true,
+      "count": 32,
+      "styles": 16,
+      "links": 0,
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "width": 358,
+      "height": 420,
+      "ready": true,
+      "count": 32,
+      "styles": 16,
+      "links": 0,
+      "overflow": false
+    },
+    {
+      "viewport": 320,
+      "width": 288,
+      "height": 420,
+      "ready": true,
+      "count": 32,
+      "styles": 16,
+      "links": 0,
+      "overflow": false
+    }
+  ]
+}

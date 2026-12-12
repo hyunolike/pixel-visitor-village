@@ -1,6 +1,12 @@
 # 배포와 티스토리 설치
 
-현재 공개 호스트는 **Cloudflare Pages Free**다. 2026-11-23 KST에 무료 정적 배포와 로그인 없는 공개 접근, 외부 출처 위젯 로드를 확인했다. 사용자가 무료 요금 비교 뒤 Pages 이전을 요청했다. 실제 티스토리 스킨 설치와 모바일 실기기 확인은 아직 남아 있다.
+2026-12-12 캐릭터 다양화 로컬 전달 후 사용자가 PR/병합/배포를 승인했다. 아래 `cf47d0c`와 미배포 문구는 그 승인 직전 점검 기록이다. 이후 운영 결과는 [최신 릴리즈](https://github.com/hyunolike/pixel-visitor-village/releases/latest)와 공개 [deployment.json](https://pixel-visitor-village.pages.dev/deployment.json)의 커밋/실행/검증 결과를 따른다.
+
+현재 공개 호스트는 **Cloudflare Pages Free**다. 2026-12-12 확인 시 운영 소스는 `cf47d0c7b4a97b957ba660dd0623ccad33382bb6`이며, [PR #19](https://github.com/hyunolike/pixel-visitor-village/pull/19)의 계절/방문 효과까지 반영됐다. [배포 실행45927718733](https://github.com/hyunolike/pixel-visitor-village/actions/runs/45927718733)과 [릴리즈 deploy-18-cf47d0c](https://github.com/hyunolike/pixel-visitor-village/releases/tag/deploy-18-cf47d0c)이 성공했고 공개 deployment.json의 커밋도 일치했다. 고유 배포는 https://860322be.pixel-visitor-village.pages.dev/ 이며 릴리즈 기록의 공개57파일 SHA 검증을 확인했다.
+
+같은 날 로그인 없는 실제 티스토리 https://hyunolike.tistory.com/ 에서 독립 위젯이 숫자 count를 받고 ready/Canvas를 표시하며 오류 문구가 비어 있음을 Chrome에서 직접 확인했다. 개인 스킨 원본이나 인증을 가져오거나 변경하지 않았다. 이는 공개 페이지에서의 실행 확인이며, 스킨 편집/설치 과정/실제 집계 정확도와 반복 조회 영향의 검증은 아니다. iPhone Safari 실기기 확인은 사용자 요청으로 나중에 진행한다.
+
+이전 단계의 미배포/이전 소스 문구는 아래 날짜별 이력으로 보존한다. 현재 로컬 성능 최적화와 캐릭터16종/행동3종, 위젯 GitHub 링크 제거는 아직 새 배포가 아니다. [로컬 검증](reviews/character-diversity-2026-12-12.md)을 참고한다.
 
 ## 공개 주소와 배포 상태
 

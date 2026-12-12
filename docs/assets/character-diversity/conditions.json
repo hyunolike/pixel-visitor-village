@@ -1,0 +1,17 @@
+{
+  "kind": "authored source pixel-buffer contact sheets, not a live widget screenshot",
+  "styles": 16,
+  "frames": 14,
+  "canvas": [
+    20,
+    28
+  ],
+  "facings": [
+    "front",
+    "side",
+    "back"
+  ],
+  "castScale": 2,
+  "actionScale": 4,
+  "smoothing": false
+}

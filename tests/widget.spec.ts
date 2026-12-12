@@ -11,6 +11,89 @@ const waitReady=async(page:Page)=> {
 };
 const state=async(page:Page)=>page.locator('visitor-village').first().evaluate((el:any)=>({count:el.visitorCount,season:el.season,people:el.getVisitors()}));
 
+test('the live atlas shows sixteen characters and three idle activities without moving resting visitors',async({page})=>{
+  await waitReady(page);
+  const village=page.locator('visitor-village').first(),canvas=village.locator('canvas');
+  const first=await village.evaluate((el:any)=>{
+    el.setAttribute('paused','');el.setAttribute('interactive','');el.setAttribute('count','16');el.setAttribute('effects','off');el.setAttribute('glow','false');
+    el.model.social.setEnabled(false);el.model.elapsed=0;
+    for(const p of el.model.visitors){p.phase=4.2;p.vx=.02;p.vy=0;}
+    el.view.renderOnce();
+    return {styles:el.view.frames.length,poses:el.view.frames.map((dirs:any)=>dirs.map((frames:any)=>frames.length)),
+      selected:[1,2,3].map(id=>el.view.frames[id][1].indexOf(el.view.people[id].texture)),people:el.getVisitors()};
+  });
+  expect(first.styles).toBe(16);expect(first.poses).toEqual(Array.from({length:16},()=>[14,14,14]));
+  expect(first.selected).toEqual([8,10,12]);
+  const before=await canvas.screenshot();
+  const next=await village.evaluate((el:any)=>{
+    for(let frame=0;frame<8;frame++)el.model.step(.05);
+    el.view.renderOnce();
+    return {selected:[1,2,3].map(id=>el.view.frames[id][1].indexOf(el.view.people[id].texture)),people:el.getVisitors()};
+  });
+  expect(next.selected).toEqual([9,11,13]);expect(next.people).toEqual(first.people);
+  expect((await canvas.screenshot()).equals(before)).toBe(false);
+  const greeting=await village.evaluate((el:any)=>{
+    el.greetVisitor(2);
+    return {frame:el.view.frames[2][0].indexOf(el.view.people[2].texture),count:el.visitorCount};
+  });
+  expect(greeting).toEqual({frame:6,count:16});
+  await page.setViewportSize({width:320,height:700});
+  await village.evaluate((el:any)=>el.view.resize());
+  expect(await village.evaluate((el:any)=>el.view.people.every((sprite:any)=>{const b=sprite.getBounds();return b.minX>=-.1&&b.minY>=-.1&&b.maxX<=el.view.app.screen.width+.1&&b.maxY<=el.view.app.screen.height+.1;}))).toBe(true);
+  await village.evaluate(el=>{el.style.setProperty('width','200px','important');el.style.setProperty('height','100px','important');});
+  await expect.poll(()=>village.evaluate((el:any)=>el.view.people.every((sprite:any)=>sprite.texture.width===16))).toBe(true);
+  const compact=await village.evaluate((el:any)=>({styles:el.view.compactFrames.length,poses:el.view.compactFrames[15].map((frames:any)=>frames.length),
+    bounded:el.view.people.every((sprite:any)=>{const b=sprite.getBounds();return b.minX>=-.1&&b.minY>=-.1&&b.maxX<=el.view.app.screen.width+.1&&b.maxY<=el.view.app.screen.height+.1;})}));
+  expect(compact).toEqual({styles:16,poses:[14,14,14],bounded:true});
+});
+
+test('repeating the current playback state does not submit extra canvas frames',async({page})=>{
+  await waitReady(page);
+  const result=await page.locator('visitor-village').first().evaluate((el:any)=>{
+    el.setAttribute('paused','');
+    const view=el.view,app=view.app,render=app.render;let draws=0;
+    app.render=function(...args:any[]){draws++;return render.apply(this,args);};
+    try{
+      for(let i=0;i<20;i++)view.play(false);
+      const stopped=draws;el.removeAttribute('paused');draws=0;
+      for(let i=0;i<20;i++)view.play(true);
+      return {stopped,running:draws,playing:view.playing,people:view.people.length};
+    }
+    finally{el.setAttribute('paused','');app.render=render;}
+  });
+  expect(result).toEqual({stopped:0,running:0,playing:true,people:24});
+});
+
+test('attribute updates draw once before change events and recover from invalid input',async({page})=>{
+  await waitReady(page);
+  const samples=await page.locator('visitor-village').first().evaluate((el:any)=>{
+    el.setAttribute('paused','');el.setAttribute('interactive','');
+    const view=el.view,app=view.app,render=app.render;let draws=0;
+    let event:any=null;
+    const change=()=>{event={draws,people:view.people.length,count:el.visitorCount};};
+    app.render=function(...args:any[]){draws++;return render.apply(this,args);};
+    el.addEventListener('village-change',change);
+    const samples:any[]=[];
+    try{
+      for(const [name,value] of [['glow','false'],['season','autumn'],['count','37'],['effects','off'],['paused',''],['count','5001'],['count','38']]){
+        draws=0;event=null;el.setAttribute(name,value);
+        samples.push({name,value,draws,event,people:view.people.length,count:el.visitorCount});
+      }
+      draws=0;event=null;
+      if(!el.inviteVisitor())throw new Error('Expected an interactive invitation');
+      samples.push({name:'invite',value:'39',draws,event,people:view.people.length,count:el.visitorCount});
+      return samples;
+    }finally{app.render=render;el.removeEventListener('village-change',change);}
+  });
+  for(const sample of samples){
+    expect(sample.draws,`${sample.name}=${sample.value}`).toBeLessThanOrEqual(1);
+    if(sample.value==='5001')expect(sample.event).toBeNull();
+    else expect(sample.event).toEqual({draws:1,people:sample.count,count:sample.count});
+    expect(sample.people).toBe(sample.count);
+  }
+  expect(samples.at(-1)!.count).toBe(39);
+});
+
 const trackTerrainImages=async(page:Page)=>page.addInitScript(()=>{
   const Original=window.Image;(window as any).terrainImages=[];
   window.Image=new Proxy(Original,{construct(target,args){const image=Reflect.construct(target,args);(window as any).terrainImages.push(image);return image;}});
@@ -327,7 +410,7 @@ test.describe('interactive homepage',()=>{
     await page.locator('#greet').focus();await page.keyboard.press('Enter');
     await expect(page.locator('#interaction-status')).toContainText('인사');
     await canvas.click({position:{x:25,y:25}});expect(popups).toBe(0);
-    const link=await page.locator('visitor-village .repository').boundingBox();expect(link!.width).toBeLessThan(box.width/2);
+    await expect(page.locator('visitor-village a')).toHaveCount(0);
   });
   test('keeps reduced-motion feedback usable, rejects empty greetings and respects the population cap',async({page})=>{
     await page.emulateMedia({reducedMotion:'reduce'});await home(page);
@@ -511,7 +594,7 @@ test('automatic greeting descriptions follow the installation preview language',
 
 test('the village and demo use square corners throughout their frames and controls',async({page})=>{
   await waitReady(page);
-  for(const selector of ['visitor-village .village','visitor-village .name','visitor-village .status','visitor-village .repository','.page','.actions button','#visitors']){
+  for(const selector of ['visitor-village .village','visitor-village .name','visitor-village .status','.page','.actions button','#visitors']){
     expect(await page.locator(selector).first().evaluate(el=>getComputedStyle(el).borderRadius)).toBe('0px');
   }
 });
@@ -742,19 +825,19 @@ test('wooden visitor notices show initial totals and only replay for real count 
   await expect(notice).toContainText('오늘 방문 12 (+2)');
 });
 
-test('the village links to its repository with keyboard access and a safe new tab',async({page,context})=>{
-  await context.route('https://github.com/hyunolike/pixel-visitor-village',route=>route.fulfill({body:'Repository test destination',contentType:'text/html'}));
+test('embedded villages have no repository link or external click navigation',async({page})=>{
   await waitReady(page);
-  const link=page.getByRole('link',{name:'Pixel Visitor Village 저장소 보기 (새 탭)'});
-  await expect(link).toHaveAttribute('href','https://github.com/hyunolike/pixel-visitor-village');
-  await expect(link).toHaveAttribute('rel','noopener noreferrer');
-  await expect(link).toContainText('GitHub에서 보기');
-  await link.focus();await expect(link).toBeFocused();
-  const opened=page.waitForEvent('popup');await link.press('Enter');
-  const popup=await opened;await popup.waitForLoadState();
-  expect(popup.url()).toBe('https://github.com/hyunolike/pixel-visitor-village');
-  expect(await popup.evaluate(()=>window.opener)).toBeNull();
-  expect(page.url()).toBe(`${appOrigin()}/`);await popup.close();
+  let opened=0;page.on('popup',()=>{opened++;});
+  const village=page.locator('visitor-village').first(),url=page.url();
+  for(const interactive of [false,true])for(const legacy of ['', 'badge']){
+    await village.evaluate((el,{interactive,legacy})=>{
+      el.toggleAttribute('interactive',interactive);el.setAttribute('repository-link',legacy);el.setAttribute('paused','');
+    },{interactive,legacy});
+    await expect(village.locator('a')).toHaveCount(0);
+    await village.locator('.village').click({position:{x:20,y:100}});
+  }
+  expect(opened).toBe(0);expect(page.url()).toBe(url);
+  await expect(page.locator('footer a[href="https://github.com/hyunolike/pixel-visitor-village"]')).toHaveCount(1);
 });
 
 test('optional refresh shares one inert HTML read and preserves valid state on conflicting counts',async({page})=>{
@@ -1063,7 +1146,7 @@ test('installer preview changes all five seasons without recreating characters a
   await expect(page.locator('#preview-village .notice')).toContainText('Today’s visitors: 25');
   await page.locator('#locale-select').selectOption('ja');
   await expect(page.locator('#preview-village .notice')).toContainText('今日の訪問者 25人');
-  await expect(page.locator('#preview-village .repository')).toHaveAttribute('aria-label', /新しいタブ/);
+  await expect(page.locator('#preview-village a')).toHaveCount(0);
   await page.locator('#locale-select').selectOption('ko');
   await page.locator('#preview-village').evaluate(el => el.setAttribute('count', '24'));
   await page.locator('#preview-pause').click();
@@ -1297,19 +1380,17 @@ test('design polish keeps readable brand and controls across installation and im
   }
 });
 
-test('design polish limits only the installer repository link to its visible badge',async({page,context})=>{
-  await context.route('https://github.com/hyunolike/pixel-visitor-village',route=>route.fulfill({body:'Repository test destination',contentType:'text/html'}));
-  await page.goto('/install.html?lang=en');
-  await page.waitForFunction(()=>(document.querySelector('#preview-village') as any)?.ready);
-  const stage=await page.locator('#preview-stage').boundingBox();
-  const link=page.locator('#preview-village .repository');const badge=await link.boundingBox();
-  expect(badge!.width).toBeLessThan(stage!.width/2);
+test('installer previews omit repository navigation in every language and retain service source links',async({page})=>{
   let opened=0;page.on('popup',()=>{opened++;});
-  await page.locator('#preview-stage').click({position:{x:20,y:100}});
-  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  for(const lang of ['ko','en','ja','zh']){
+    await page.goto(`/install.html?lang=${lang}`);
+    await page.waitForFunction(()=>(document.querySelector('#preview-village') as any)?.ready);
+    await expect(page.locator('#preview-village a')).toHaveCount(0);
+    await page.locator('#preview-stage').click({position:{x:20,y:100}});
+    await expect(page.locator('#project-navigation a[href="https://github.com/hyunolike/pixel-visitor-village"]')).toHaveCount(1);
+    expect(page.url()).toContain('/install.html');
+  }
   expect(opened).toBe(0);
-  await link.focus();const popupPromise=page.waitForEvent('popup');await page.keyboard.press('Enter');
-  const popup=await popupPromise;await popup.waitForLoadState();expect(popup.url()).toContain('github.com/hyunolike/pixel-visitor-village');await popup.close();
 });
 
 test('design polish removes inactive visitor notices from the accessibility tree after a language switch',async({page})=>{

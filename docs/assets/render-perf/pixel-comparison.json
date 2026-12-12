@@ -1,0 +1,75 @@
+{
+  "conditions": "Chrome,1024x900,DPR1,reduced motion,paused,800x420host,fixed random0.25; public cf47d0c module versus local build",
+  "comparisons": [
+    {
+      "season": "christmas",
+      "illustrated": false,
+      "beforeSha256": "33f631993116af2c657cc687309d31d6c36400eb8d5b15ec837302cd24fa6dd2",
+      "afterSha256": "33f631993116af2c657cc687309d31d6c36400eb8d5b15ec837302cd24fa6dd2",
+      "exact": true
+    },
+    {
+      "season": "spring",
+      "illustrated": false,
+      "beforeSha256": "0629400d2e729507dde639ec05a848a671dc4a47035a425a44220fcd4c483a08",
+      "afterSha256": "0629400d2e729507dde639ec05a848a671dc4a47035a425a44220fcd4c483a08",
+      "exact": true
+    },
+    {
+      "season": "summer",
+      "illustrated": false,
+      "beforeSha256": "0fceeaa6931693083a11303085f78273b37802615fe9925e256cbc56c9611623",
+      "afterSha256": "0fceeaa6931693083a11303085f78273b37802615fe9925e256cbc56c9611623",
+      "exact": true
+    },
+    {
+      "season": "autumn",
+      "illustrated": false,
+      "beforeSha256": "c019c242715d7382992fc4db86357b721910e26671b06cdc46ae79621dc3c748",
+      "afterSha256": "c019c242715d7382992fc4db86357b721910e26671b06cdc46ae79621dc3c748",
+      "exact": true
+    },
+    {
+      "season": "winter",
+      "illustrated": false,
+      "beforeSha256": "ca43239232db38427471e714fb6a490ac5f2ec51eaa58c0d9d8bed9af9029ec6",
+      "afterSha256": "ca43239232db38427471e714fb6a490ac5f2ec51eaa58c0d9d8bed9af9029ec6",
+      "exact": true
+    },
+    {
+      "season": "christmas",
+      "illustrated": true,
+      "beforeSha256": "99dcb226450d1e1ffc2bd1e7a4373b9bc418b5f76364ece7be5667b818b20eb7",
+      "afterSha256": "99dcb226450d1e1ffc2bd1e7a4373b9bc418b5f76364ece7be5667b818b20eb7",
+      "exact": true
+    },
+    {
+      "season": "spring",
+      "illustrated": true,
+      "beforeSha256": "de0e3d6f0845e5167606659eee8f1bca316f1a28733a67487513d85db5426633",
+      "afterSha256": "de0e3d6f0845e5167606659eee8f1bca316f1a28733a67487513d85db5426633",
+      "exact": true
+    },
+    {
+      "season": "summer",
+      "illustrated": true,
+      "beforeSha256": "c4a5dba1bd1fb6ce6b2addc9adc9f85a87257bce883aec704cafecc2996f169c",
+      "afterSha256": "c4a5dba1bd1fb6ce6b2addc9adc9f85a87257bce883aec704cafecc2996f169c",
+      "exact": true
+    },
+    {
+      "season": "autumn",
+      "illustrated": true,
+      "beforeSha256": "11efabe58997970cf5f652ea17aeeea197d99cf616347c6cda7141180fdeef42",
+      "afterSha256": "11efabe58997970cf5f652ea17aeeea197d99cf616347c6cda7141180fdeef42",
+      "exact": true
+    },
+    {
+      "season": "winter",
+      "illustrated": true,
+      "beforeSha256": "bdc2f66ae0f9e97f821788567e20bcc90c6691137ced2e29ff3b93f302c1e5cd",
+      "afterSha256": "bdc2f66ae0f9e97f821788567e20bcc90c6691137ced2e29ff3b93f302c1e5cd",
+      "exact": true
+    }
+  ]
+}

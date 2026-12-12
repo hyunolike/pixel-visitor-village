@@ -1,5 +1,34 @@
 # 진행 상태
 
+2026-12-12 로컬 전달 뒤 사용자가 PR 생성, 병합과 배포를 요청했다. 아래는 그 요청 직전 확인한 운영/로컬 검증 기록이다. 후속 반영의 실제 소스와 성공 여부는 [최신 릴리즈](https://github.com/hyunolike/pixel-visitor-village/releases/latest), [Actions](https://github.com/hyunolike/pixel-visitor-village/actions/workflows/pages.yml)와 공개 [deployment.json](https://pixel-visitor-village.pages.dev/deployment.json)을 기준으로 확인한다.
+
+## 현재 상태 — 2026-12-12 확인
+
+- **운영:** main `cf47d0c`, [PR #19](https://github.com/hyunolike/pixel-visitor-village/pull/19)까지 병합/배포됐다. [릴리즈 deploy-18-cf47d0c](https://github.com/hyunolike/pixel-visitor-village/releases/tag/deploy-18-cf47d0c), [CI 성공](https://github.com/hyunolike/pixel-visitor-village/actions/runs/45927718733)과 공개 deployment.json이 같은 커밋을 가리킨다. 기존 단위174/릴리즈14/브라우저109 검증 기록을 확인했다.
+- **공개 티스토리 실행:** 로그인하지 않은 Chrome에서 https://hyunolike.tistory.com/ 의 독립 모듈 로드,숫자 count 입력,ready/Canvas와 빈 오류 상태를 직접 확인했다. 치환자가 그대로 보이지 않았다. 실제 스킨 편집/설치 과정이나 집계의 정확도/반복 조회 영향 검증으로 확장하지 않는다.
+- **실기기:** 사용자가 iPhone을 사용할 수 있다고 답했지만 확인은 나중으로 미뤘다. Safari 실기기 통과로 기록하지 않는다.
+- **로컬 완료:** [캐릭터16종과 행동3종, 위젯 GitHub 링크 제거](character-diversity-plan.md)를 구현했다. 단위180개, 릴리즈14개, Chrome112개와 타입/빌드/서식 검사가 통과했다. [원화와 실제 위젯 검증](reviews/character-diversity-2026-12-12.md). 커밋/푸시/PR/배포 전이며 운영에는 아직 적용되지 않았다.
+- **앞선 로컬 완료:** [중복 렌더링 최적화](render-performance-plan.md)를 보존했다. 당시 단위174개, 릴리즈14개, Chrome111개와10개 정지 화면 동일성을 확인했다. 화면 동일성은 캐릭터를 늘리기 전 결과다. [측정 기록](reviews/render-performance-2026-12-12.md).
+- **범위:** 개별 방문자의 방문 시각/지역 수집은 구현되어 있지 않다. 현재 입력은 오늘 누적 방문 수다.
+
+아래 날짜별 항목의 미커밋/미병합/미배포 문구는 각 구현/미리보기 단계 당시의 기록이다. 이후 실제 반영 여부는 이 현재 상태와 배포/릴리즈 기록을 우선한다.
+
+## 2026-12-12 캐릭터 다양화와 링크 제거
+
+- [x] 국내외 조사와 사용자 진행 승인, VV-CHAR-001~004 및 기존 링크 계약 대체 기록.
+- [x] 독립 준비 검토, 수정 전 캐릭터/행동4개와 링크2개 실패 확인.
+- [x] 자체 캐릭터16종/14프레임과 세 행동, 위젯 링크 제거 및 네 언어 안내 갱신.
+- [x] 단위180/릴리즈14/전체Chrome112, 타입/빌드/서식, 실제320·390·1000px 위젯과 원화 시각 확인.
+- [x] 독립 최종 검토 지적 없음. [검토 기록](reviews/character-diversity-2026-12-12.md). 이전 미커밋 작업 보존, 신규 커밋/푸시/PR/배포 없음.
+
+## 2026-12-12 중복 렌더링과 진행 문서 정리
+
+- [x] 기존 pixelfx 검토의 Minor를 VV-PERF-001~003으로 구체화하고 독립 준비 검토 수행.
+- [x] 실제 번들의 회귀2개가 수정 전 실패하는 것을 확인하고 동기 렌더 배치/동일 재생 상태 생략 구현.
+- [x] 수정 후 전체 검사와10개 화면 비교,3회 반복 측정 및 독립 최종 코드 검토 완료.
+- [x] 최신 운영 커밋/릴리즈와 공개 티스토리 실행 확인 범위를 문서 상단에 반영.
+- [ ] iPhone Safari 실기기 검증 — 사용자가 나중에 확인하기로 했다.
+
 ## 2026-11-25 자동 배포와 GitHub 릴리즈
 
 - [x] 기존 Direct Upload/인증/Actions와 독립 폰트 PR 상태 확인, VV-CI-001~004와 [계획](ci-release-plan.md) 작성.

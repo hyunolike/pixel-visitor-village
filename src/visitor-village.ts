@@ -51,7 +51,7 @@ export class VisitorVillage extends HTMLElement {
   constructor() {
     super();
     const shadow=this.attachShadow({mode:'open'});
-    shadow.innerHTML=`<style>${styles}</style><section class="village" aria-label="방문자 마을"><p class="name"></p><p class="notice" aria-hidden="true" aria-live="polite" aria-atomic="true" data-open="false"></p><a class="repository" href="https://github.com/hyunolike/pixel-visitor-village" target="_blank" rel="noopener noreferrer" aria-label="Pixel Visitor Village 저장소 보기 (새 탭)"><span>GitHub에서 보기 ↗</span></a><div class="status" role="status" aria-live="polite"></div></section>`;
+    shadow.innerHTML=`<style>${styles}</style><section class="village" aria-label="방문자 마을"><p class="name"></p><p class="notice" aria-hidden="true" aria-live="polite" aria-atomic="true" data-open="false"></p><div class="status" role="status" aria-live="polite"></div></section>`;
     this.frame=shadow.querySelector('.village')!;this.status=shadow.querySelector('.status')!;this.nameLabel=shadow.querySelector('.name')!;
     this.notice=shadow.querySelector('.notice')!;
     this.frame.addEventListener('click',event=>{
@@ -78,16 +78,13 @@ export class VisitorVillage extends HTMLElement {
   }
   inviteVisitor():boolean {
     if(!this.hasAttribute('interactive')||!this.isConnected||!this.view||!this.model.invite())return false;
-    this.setAttribute('count',String(this.visitorCount));this.view.renderOnce();this.emit('village-invite',{count:this.visitorCount});return true;
+    this.setAttribute('count',String(this.visitorCount));this.emit('village-invite',{count:this.visitorCount});return true;
   }
   get labels():VillageLabels{return this.localizedLabels??defaultVillageLabels;}
   set labels(labels:VillageLabels) {
     this.localizedLabels=labels;
     this.frame.setAttribute('aria-label',labels.region);
     this.view?.setLabels(labels);
-    const repository=this.shadowRoot!.querySelector<HTMLAnchorElement>('.repository')!;
-    repository.setAttribute('aria-label',labels.repositoryLabel);
-    repository.querySelector('span')!.textContent=labels.repository;
     this.nameLabel.textContent=labels.seasons[this.model.season];
     if(this.shownNotice)this.renderNotice(this.shownNotice);
     else this.notice.textContent='';
@@ -104,6 +101,10 @@ export class VisitorVillage extends HTMLElement {
     const attribute=this.view?.assetErrorAttribute;
     if(attribute)this.emit('village-error',{attribute,message:this.labels.assetWarning});
   }
+  private updateView(update:()=>void) {
+    if(this.view)this.view.batchUpdates(update);
+    else update();
+  }
   private setupScene(){
     if(this.sceneConnected&&this.isConnected&&!this.sceneCleanup&&(this.hasAttribute('illustrated')||this.hasAttribute('data-map-scene')))
       this.sceneCleanup=setupMapScene(this);
@@ -113,25 +114,29 @@ export class VisitorVillage extends HTMLElement {
     if(attribute==='illustrated'||attribute==='data-map-scene'){this.setupScene();return;}
     if(attribute==='count')visitorRefresh.invalidate(this.onRefresh);
     try {
-      if(attribute==='count') {
-        const previous=this.visitorCount;
-        this.model.setCount(parseCount(value));
-        if(this.visitorCount<previous||this.lastNotice?.day!==koreanDay(new Date()))this.view?.clearArrival();
-        this.errors.delete('count');
-        if(previous!==this.visitorCount||!this.lastNotice||this.lastNotice.day!==koreanDay(new Date()))this.queueNotice(previous);
-      }
-      if(attribute==='season')this.model.setSeason(value??'christmas');
-      if(attribute==='refresh-interval') {
-        this.refreshSeconds=parseRefreshInterval(value);
-        this.refreshError='';
-        if(this.isConnected)visitorRefresh.subscribe(this.onRefresh,this.refreshSeconds);
-      }
-      this.errors.delete(attribute);this.nameLabel.textContent=this.labels.seasons[this.model.season];
-      if(attribute==='season'){this.view?.setTheme();this.reportArtWarning();}
-      if(attribute==='glow')this.view?.setGlow(value!=='false');
-      if(attribute==='effects')this.view?.setEffectsEnabled(value!=='off');
-      if(attribute==='interactive'&&value===null)this.model.greeting=null;
-      this.showStatus();this.applyPlayback();this.view?.renderOnce();this.emit('village-change');
+      this.updateView(()=>{
+        if(attribute==='count') {
+          const previous=this.visitorCount;
+          this.model.setCount(parseCount(value));
+          if(this.visitorCount<previous||this.lastNotice?.day!==koreanDay(new Date()))this.view?.clearArrival();
+          this.errors.delete('count');
+          if(previous!==this.visitorCount||!this.lastNotice||this.lastNotice.day!==koreanDay(new Date()))this.queueNotice(previous);
+        }
+        if(attribute==='season')this.model.setSeason(value??'christmas');
+        if(attribute==='refresh-interval') {
+          this.refreshSeconds=parseRefreshInterval(value);
+          this.refreshError='';
+          if(this.isConnected)visitorRefresh.subscribe(this.onRefresh,this.refreshSeconds);
+        }
+        this.errors.delete(attribute);this.nameLabel.textContent=this.labels.seasons[this.model.season];
+        if(attribute==='season')this.view?.setTheme();
+        if(attribute==='glow')this.view?.setGlow(value!=='false');
+        if(attribute==='effects')this.view?.setEffectsEnabled(value!=='off');
+        if(attribute==='interactive'&&value===null)this.model.greeting=null;
+        this.showStatus();this.applyPlayback();this.view?.renderOnce();
+      });
+      if(attribute==='season')this.reportArtWarning();
+      this.emit('village-change');
     } catch(error) {
       const message=error instanceof Error?error.message:String(error);this.errors.set(attribute,message);this.showStatus();this.emit('village-error',{attribute,message});
     }
@@ -149,11 +154,15 @@ export class VisitorVillage extends HTMLElement {
     void VillageRenderer.create(this.frame,this.model,()=>generation===this.generation&&this.isConnected).then(view=>{
       if(!view)return;
       if(generation!==this.generation||!this.isConnected){view.destroy();return;}
-      this.view=view;view.setSceneBackdrop(this.sceneBackdrop);view.setLabels(this.labels);view.setGlow(this.getAttribute('glow')!=='false');view.setEffectsEnabled(this.getAttribute('effects')!=='off');
-      this.resizeObserver=new ResizeObserver(()=>{view.resize();this.applyPlayback();});this.resizeObserver.observe(this);
-      this.intersectionObserver=new IntersectionObserver(entries=>{this.visible=entries[0]?.isIntersecting??true;this.applyPlayback();});this.intersectionObserver.observe(this);
-      if(!this.lastNotice&&!this.pendingNotice)this.queueNotice();
-      this.showStatus();this.applyPlayback();this.emit('village-ready');this.emit('village-change');
+      this.view=view;
+      this.updateView(()=>{
+        view.setSceneBackdrop(this.sceneBackdrop);view.setLabels(this.labels);view.setGlow(this.getAttribute('glow')!=='false');view.setEffectsEnabled(this.getAttribute('effects')!=='off');
+        this.resizeObserver=new ResizeObserver(()=>{view.resize();this.applyPlayback();});this.resizeObserver.observe(this);
+        this.intersectionObserver=new IntersectionObserver(entries=>{this.visible=entries[0]?.isIntersecting??true;this.applyPlayback();});this.intersectionObserver.observe(this);
+        if(!this.lastNotice&&!this.pendingNotice)this.queueNotice();
+        this.showStatus();this.applyPlayback();
+      });
+      this.emit('village-ready');this.emit('village-change');
       this.reportArtWarning();
     }).catch(error=>{
       if(generation!==this.generation||!this.isConnected)return;
@@ -166,19 +175,21 @@ export class VisitorVillage extends HTMLElement {
     return !this.hasAttribute('paused')&&this.getAttribute('effects')!=='off'&&!(this.motion?.matches??matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
   private applyPlayback() {
-    this.frame.classList.toggle('compact',this.clientHeight<120);
-    const visible=!document.hidden&&this.visible&&this.clientWidth>0&&this.clientHeight>0;
-    if(!this.arrivalAllowed()){
-      if(this.pendingNotice)this.pendingNotice.fresh=false;
-      if(this.shownNotice)this.shownNotice.fresh=false;
-    }
-    this.view?.setMotionReduced(this.motionReduced);
-    this.view?.play(visible&&!this.hasAttribute('paused')&&!this.motionReduced);
-    visitorRefresh.setActive(this.onRefresh,visible&&Boolean(this.view));
-    if(visible)this.presentNotice();
-    else if(this.shownNotice) {
-      this.pendingNotice??=this.shownNotice;this.closeNotice();
-    }
+    this.updateView(()=>{
+      this.frame.classList.toggle('compact',this.clientHeight<120);
+      const visible=!document.hidden&&this.visible&&this.clientWidth>0&&this.clientHeight>0;
+      if(!this.arrivalAllowed()){
+        if(this.pendingNotice)this.pendingNotice.fresh=false;
+        if(this.shownNotice)this.shownNotice.fresh=false;
+      }
+      this.view?.setMotionReduced(this.motionReduced);
+      this.view?.play(visible&&!this.hasAttribute('paused')&&!this.motionReduced);
+      visitorRefresh.setActive(this.onRefresh,visible&&Boolean(this.view));
+      if(visible)this.presentNotice();
+      else if(this.shownNotice) {
+        this.pendingNotice??=this.shownNotice;this.closeNotice();
+      }
+    });
   }
   private queueNotice(previousCount=this.visitorCount) {
     if(this.errors.has('count'))return;

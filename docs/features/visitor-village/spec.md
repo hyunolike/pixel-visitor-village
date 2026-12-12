@@ -1,5 +1,14 @@
 # 방문자 픽셀 위젯 요구사항
 
+## 2026-12-12 캐릭터 다양화와 위젯 링크 제거
+
+- VV-CHAR-001: 기존8종을 유지하고 자체 픽셀 그림16종을 제공한다. 새8종은 헤어/의상/소품 형태로 구분하며20×28 기준선과 앞/옆/뒤 방향, 걷기와 인사를 유지한다.
+- VV-CHAR-002: 쉬는 동안 책 읽기/사진 찍기/둘러보기 세 행동을 짧게 보여준다. 모델 시간으로만 진행하고 같은 시간/ID에서 결과가 같으며 행동 중 위치는 고정된다. 직접 인사와 사회적 반응이 우선한다.
+- VV-CHAR-003: 삽입 위젯과 설치 미리보기의 GitHub 배지/전체 클릭 링크를 제거한다. 빈 땅을 눌러도 외부로 이동하지 않는다. 서비스 홈/설치/문서의 별도 GitHub 링크는 유지한다. 과거 VV-020, VV-DESIGN-005, VV-HOME-002의 위젯 링크 보존 부분을 대체한다.
+- VV-CHAR-004: 기본/삽화/작은 화면,0~5,000명, 모션 줄이기와 정지/재연결/선택 에셋 실패를 보존한다. 새 라이브러리/개별 방문 정보 수집은 추가하지 않는다.
+
+[구현 계획과 조사 출처](character-diversity-plan.md). 사용자 진행 승인을 받은 범위이며 커밋/푸시/PR/배포는 별도다.
+
 ## 2026-11-25 자동 배포와 GitHub 릴리즈
 
 - VV-CI-001: PR/main에서 기존 단위/타입/빌드/브라우저와 배포 도구 검사를 실행하고 실패 시 배포를 막는다. PR은 production 인증을 받지 않는다.
@@ -289,3 +298,8 @@ The user clarified that artwork after blog installation is the target. VV-EMBED-
 ## Installed widget pixel effects
 
 The user requested installing pixelfx and improving the blog-installed widget. VV-FX-001–005, design, interfaces, implementation tasks and acceptance are in [pixelfx-plan.md](pixelfx-plan.md). Scope is restrained arrival and seasonal effects on the actual standalone widget; no homepage redesign or production promotion.
+
+
+## 2026-12-12 중복 렌더와 상태 문서 정리
+
+VV-PERF-001~003과 VV-STATUS-001의 계약/관찰 조건은 [실행 계획](render-performance-plan.md)에 있다. 동기 Canvas/이벤트 계약과 기존 애니메이션을 보존하며 같은 상태 재생 호출0회,한 속성당 명시적 그리기 최대1회를 검증한다. 실제 배포/공개 티스토리 실행과 미검증 항목을 구분한다.

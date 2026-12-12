@@ -8,6 +8,8 @@ Important3: removal coverage only destroys an instance that failed to load effec
 
 Minor deferred: play() draws even when playback state is unchanged, and some attribute handlers also render. This is extra work on state updates, not an extra running ticker. It is a follow-up performance optimization; this fix pass does not expand into it.
 
+2026-12-12 follow-up: this Minor is resolved in the local `perf/render-invalidation` branch with synchronous render batching and an unchanged-playback guard. See [measurements and verification](render-performance-2026-12-12.md). This does not change the historical review or imply that the optimization has been deployed.
+
 Declined to judge:none. Verdict:proceed after fixes. Direct fix pass completed below; no second reviewer loop.
 
 
