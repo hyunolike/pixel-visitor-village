@@ -1,0 +1,266 @@
+{
+  "stage": "before",
+  "browser": "159.0.8154.58",
+  "dpr": 1,
+  "count": 32,
+  "reducedMotion": true,
+  "results": [
+    {
+      "mode": "illustrated",
+      "season": "summer",
+      "ready": true,
+      "count": "32",
+      "links": 0,
+      "error": null,
+      "overflow": false,
+      "widgetWidth": 758,
+      "viewportWidth": 1000
+    },
+    {
+      "mode": "native",
+      "season": "summer",
+      "ready": true,
+      "count": "32",
+      "links": 0,
+      "error": null,
+      "overflow": false,
+      "widgetWidth": 758,
+      "viewportWidth": 1000
+    },
+    {
+      "mode": "illustrated",
+      "season": "summer",
+      "ready": true,
+      "count": "32",
+      "links": 0,
+      "error": null,
+      "overflow": false,
+      "widgetWidth": 358,
+      "viewportWidth": 390
+    },
+    {
+      "mode": "native",
+      "season": "summer",
+      "ready": true,
+      "count": "32",
+      "links": 0,
+      "error": null,
+      "overflow": false,
+      "widgetWidth": 358,
+      "viewportWidth": 390
+    }
+  ],
+  "native": [
+    {
+      "season": "spring",
+      "kind": "cottage",
+      "width": 72,
+      "height": 80,
+      "paletteMisses": 0
+    },
+    {
+      "season": "spring",
+      "kind": "shop",
+      "width": 76,
+      "height": 76,
+      "paletteMisses": 0
+    },
+    {
+      "season": "spring",
+      "kind": "cabin",
+      "width": 57,
+      "height": 63,
+      "paletteMisses": 0
+    },
+    {
+      "season": "spring",
+      "kind": "lamp",
+      "width": 18,
+      "height": 46,
+      "paletteMisses": 0
+    },
+    {
+      "season": "spring",
+      "kind": "bench",
+      "width": 38,
+      "height": 24,
+      "paletteMisses": 0
+    },
+    {
+      "season": "spring",
+      "kind": "sign",
+      "width": 24,
+      "height": 30,
+      "paletteMisses": 0
+    },
+    {
+      "season": "summer",
+      "kind": "cottage",
+      "width": 72,
+      "height": 80,
+      "paletteMisses": 0
+    },
+    {
+      "season": "summer",
+      "kind": "shop",
+      "width": 76,
+      "height": 76,
+      "paletteMisses": 0
+    },
+    {
+      "season": "summer",
+      "kind": "cabin",
+      "width": 57,
+      "height": 63,
+      "paletteMisses": 0
+    },
+    {
+      "season": "summer",
+      "kind": "lamp",
+      "width": 18,
+      "height": 46,
+      "paletteMisses": 0
+    },
+    {
+      "season": "summer",
+      "kind": "bench",
+      "width": 38,
+      "height": 24,
+      "paletteMisses": 0
+    },
+    {
+      "season": "summer",
+      "kind": "sign",
+      "width": 24,
+      "height": 30,
+      "paletteMisses": 0
+    },
+    {
+      "season": "autumn",
+      "kind": "cottage",
+      "width": 72,
+      "height": 80,
+      "paletteMisses": 0
+    },
+    {
+      "season": "autumn",
+      "kind": "shop",
+      "width": 76,
+      "height": 76,
+      "paletteMisses": 0
+    },
+    {
+      "season": "autumn",
+      "kind": "cabin",
+      "width": 57,
+      "height": 63,
+      "paletteMisses": 0
+    },
+    {
+      "season": "autumn",
+      "kind": "lamp",
+      "width": 18,
+      "height": 46,
+      "paletteMisses": 0
+    },
+    {
+      "season": "autumn",
+      "kind": "bench",
+      "width": 38,
+      "height": 24,
+      "paletteMisses": 0
+    },
+    {
+      "season": "autumn",
+      "kind": "sign",
+      "width": 24,
+      "height": 30,
+      "paletteMisses": 0
+    },
+    {
+      "season": "winter",
+      "kind": "cottage",
+      "width": 72,
+      "height": 80,
+      "paletteMisses": 0
+    },
+    {
+      "season": "winter",
+      "kind": "shop",
+      "width": 76,
+      "height": 76,
+      "paletteMisses": 0
+    },
+    {
+      "season": "winter",
+      "kind": "cabin",
+      "width": 57,
+      "height": 63,
+      "paletteMisses": 0
+    },
+    {
+      "season": "winter",
+      "kind": "lamp",
+      "width": 18,
+      "height": 46,
+      "paletteMisses": 0
+    },
+    {
+      "season": "winter",
+      "kind": "bench",
+      "width": 38,
+      "height": 24,
+      "paletteMisses": 0
+    },
+    {
+      "season": "winter",
+      "kind": "sign",
+      "width": 24,
+      "height": 30,
+      "paletteMisses": 0
+    },
+    {
+      "season": "christmas",
+      "kind": "cottage",
+      "width": 72,
+      "height": 80,
+      "paletteMisses": 0
+    },
+    {
+      "season": "christmas",
+      "kind": "shop",
+      "width": 76,
+      "height": 76,
+      "paletteMisses": 0
+    },
+    {
+      "season": "christmas",
+      "kind": "cabin",
+      "width": 57,
+      "height": 63,
+      "paletteMisses": 0
+    },
+    {
+      "season": "christmas",
+      "kind": "lamp",
+      "width": 18,
+      "height": 46,
+      "paletteMisses": 0
+    },
+    {
+      "season": "christmas",
+      "kind": "bench",
+      "width": 38,
+      "height": 24,
+      "paletteMisses": 0
+    },
+    {
+      "season": "christmas",
+      "kind": "sign",
+      "width": 24,
+      "height": 30,
+      "paletteMisses": 0
+    }
+  ],
+  "errors": []
+}

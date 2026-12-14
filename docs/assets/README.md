@@ -1,5 +1,15 @@
 # README 이미지와 화면 캡처
 
+## 2026-12-14 무료 픽셀 도구 기반 원화 마감
+
+[기본 모드 전후](free-pixel-polish/comparison-native.png)와 [삽화 모드 전후](free-pixel-polish/comparison-illustrated.png)는 동일한 로컬 독립 번들의 블로그 예제 캡처를 원래 크기로 나란히 배치한 자료다. 왼쪽은 e7e62b5, 오른쪽은 이번 미커밋 원화 변경이다. viewport1000/390/320px, DPR1, 시연32명과 모션 줄이기/정지 조건을 사용했다. 요청 화면 폭과 실제 위젯 폭758/358/288px는 별도 기록한다.
+
+[원화 시트](free-pixel-polish/after-props.png)는 다섯 계절의 집/가로등/벤치/팻말30개다. 불투명 RGB의 기존 팔레트 포함 여부를 검사하며, Canvas의 반투명 그림자 색 반올림은 이 검사에 넣지 않는다. [결과](free-pixel-polish/after-checks.json)와 [소스/도구/이미지 해시](free-pixel-polish/evidence.json)를 보존한다. [village-palette.gpl](free-pixel-polish/village-palette.gpl)은 기존 공유 팔레트의 편집기용 사본이다.
+
+원화는 기존 TypeScript 그리기 지시를 직접 수정했다. 무료 [pixel-art-sprites](https://github.com/omer-metin/skills-for-antigravity/tree/e8dcf4e8737921a10088bd5c9eb65e81f74c051f/skills/pixel-art-sprites)의 실루엣/제한 색상/명암 지침을 참고했다. 외부 게임 에셋/이미지 생성 서비스는 사용하지 않았다. Pixelorama1.2.4는 편집 보조용으로 설치/초기화했고 GUI 조작이나 이 그림의 제작 도구로 사용했다고 주장하지 않는다. 기존 README 썸네일과 소개 영상, 나무/배경 이미지 원본은 유지한다.
+
+재현: 기준 소스와 빌드를 준비한 뒤 `node scripts/media/capture-free-pixel-polish.mjs before docs/assets/free-pixel-polish`를 실행하고, 수정 소스의 빌드에서 `after`를 실행한다. 기본 build/source origin은5198/5199이며 두 서버는 같은 소스 버전이어야 한다. 브라우저 검사를 실행하는 동안 dist를 다시 빌드하지 않는다.
+
 ## 2026-11-26 서비스 정리와 픽셀 마감
 
 [변경 전후](refinement/before-after.png)는 같은390×844px, DPR1의 실제 Chrome 화면이다. [홈](refinement/home-desktop.png), [설치](refinement/install-desktop.png), [모바일 설치](refinement/install-mobile.png), [사용 문서](refinement/docs-mobile.png)는 현재 로컬 production 빌드다. 방문 수는 시연 입력이며 실제 방문자 기록이 아니다.

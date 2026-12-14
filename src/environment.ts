@@ -6,20 +6,24 @@ import { blend,brush,ellipse,hash,surface,type PixelBrush } from './pixel-art';
 
 export interface VillageScenery extends VillageObjectLayout{canvas:HTMLCanvasElement}
 export interface VillageScene{ground:HTMLCanvasElement;objects:VillageScenery[]}
-const wood='#7d593c',woodLight='#d6ac73',ink='#354b3e';
+const wood='#7d593c',woodLight='#d6ac73';
 const snowy=(season:Season)=>season==='christmas'||season==='winter';
 
 function pine(r:PixelBrush,x:number,base:number,height:number,color:string,snow=false):void{
   r(x-1,base-4,2,5,'#756858');
-  for(let row=0;row<7;row++){
-    const spread=1+row*height*.065;
-    r(x-spread,base-height+row*height*.12,spread*2+1,height*.17,color);
-    if(snow&&row%2===1)r(x-spread+1,base-height+row*height*.12,spread*1.3+1,1,'#d4e4df');
+  for(let row=0;row<5;row++){
+    const spread=1+row*height*.09,y=base-height+row*height*.17;
+    r(x-spread,y,spread*2+1,Math.max(2,height*.25),color);
+    r(x-spread-1,y+height*.12,spread*2+3,Math.max(1,height*.10),color);
+    if(snow&&row%2===1)r(x-spread,y,Math.max(2,spread),1,'#d4e4df');
   }
 }
 function shrub(r:PixelBrush,x:number,y:number,size:number,season:Season):void{
   const t=themes[season],dark=blend(t.pine,'#203e31',.22),light=blend(t.leaf2,'#a2b66a',.35);
-  ellipse(r,x,y,size,size*.52,dark,2);ellipse(r,x-1,y-2,size-2,size*.44,t.pine,2);ellipse(r,x-size*.25,y-size*.2,size*.45,size*.2,snowy(season)?'#e5e7cb':light,2);
+  ellipse(r,x,y,size,size*.46,dark,2);
+  ellipse(r,x-size*.30,y-size*.19,size*.60,size*.43,t.pine,2);
+  ellipse(r,x+size*.35,y-size*.09,size*.52,size*.32,t.pine,2);
+  ellipse(r,x-size*.34,y-size*.34,size*.40,size*.18,snowy(season)?'#e1e8d5':light,2);
 }
 function flowers(r:PixelBrush,x:number,y:number,season:Season):void{
   if(snowy(season)){
@@ -50,29 +54,40 @@ function window(r:PixelBrush,x:number,y:number,width:number,height:number,t:Them
 function house(kind:'cottage'|'shop'|'cabin',season:Season):HTMLCanvasElement{
   const [w,h]=PROP_SIZES[kind],{canvas,ctx}=surface(w,h),r=brush(ctx),t=themes[season];
   const cold=snowy(season),floor=h-9,roofBase=Math.round(h*(kind==='shop'?.39:kind==='cabin'?.46:.43)),cx=Math.floor(w/2);
-  const roof=kind==='cabin'?blend(t.roof,'#466c72',.45):t.roof;
-  const roofDark=blend(roof,'#3c4146',.35),roofLight=blend(roof,'#f0bd78',.33);
+  const roof=kind==='cabin'?'#68949d':t.night?'#a34f42':'#cd6555';
+  const roofDark=kind==='cabin'?'#436974':t.night?'#7d593c':'#a34f42';
+  const roofLight=kind==='cabin'?'#a6c6c5':'#e9876b';
   ellipse(r,cx,h-3,w*.43,3,'#2c4b3b35',1);
   // Warm front, shaded side wall, stone footing and alternating wall joints.
-  r(8,roofBase-1,w-16,floor-roofBase+3,ink);
+  r(8,roofBase-1,w-16,floor-roofBase+3,wood);
   r(10,roofBase,w-20,floor-roofBase,t.wall);
   r(w-19,roofBase+2,9,floor-roofBase-2,blend(t.wall,wood,.28));
   r(11,roofBase+1,2,floor-roofBase-2,blend(t.wall,'#fff5d8',.55));
-  for(let y=roofBase+7;y<floor-2;y+=11)for(let x=14+(y%2)*3;x<w-20;x+=18)r(x,y,6,1,blend(t.wall,wood,.07));
+  r(10,roofBase,w-20,4,blend(t.wall,wood,.30));
+  r(w-19,roofBase+3,2,floor-roofBase-3,blend(t.wall,wood,.42));
+  // A few wide plaster marks leave quiet space around doors and windows.
+  r(12,roofBase+9,5,1,'#fff0c7');r(w-26,floor-5,4,1,'#c8c9aa');
   r(8,floor-1,w-16,3,'#827869');r(10,floor,w-20,1,'#b7ae92');
   // Chimney is behind the stepped, tiled roof.
   r(w-24,3,8,roofBase-8,roofDark);r(w-23,4,5,roofBase-10,'#a38d7c');
   for(let y=6;y<roofBase-7;y+=4)r(w-23,y,5,1,'#7c6f64');
   r(w-25,2,10,3,cold?'#e5ede2':'#b7aa91');
   if(cold){r(w-22,0,3,1,'#dbe6de88');r(w-20,1,3,1,'#dbe6de66');}
-  for(let y=6;y<=roofBase;y+=3){
+  for(let y=6;y<=roofBase;y+=2){
     const half=Math.round(4+(w/2-6)*(y-6)/(roofBase-6));
-    r(cx-half,y,half*2+1,4,roofDark);r(cx-half+2,y,Math.max(1,half*2-3),3,roof);
-    r(cx-half+2,y,Math.max(1,half*.7),1,roofLight);
-    for(let x=cx-half+7+(y%2)*4;x<cx+half-3;x+=11)r(x,y+1,2,1,blend(roof,roofDark,.45));
-    if(cold&&y%6===0)r(cx-half+1,y-1,Math.max(1,half*.75),2,'#dce8df');
+    r(cx-half,y,half*2+1,2,roofDark);r(cx-half+1,y,Math.max(1,half*2-2),2,roof);
+    r(cx-half+2,y,Math.max(1,half*.55),2,roofLight);
+    r(cx+half-3,y,2,2,roofDark);
+    if(cold&&y%8===6){r(cx-half+1,y-1,Math.max(1,half*.9),2,'#c5d9cc');r(cx-half+2,y-1,Math.max(1,half*.65),1,'#f6f2db');}
   }
-  r(1,roofBase+2,w-2,2,wood);r(3,roofBase+2,w-6,1,woodLight);
+  // Short tile joints sit inside the broad lit plane, without striping every row.
+  for(let y=14;y<roofBase-1;y+=7){
+    const half=Math.round(4+(w/2-6)*(y-6)/(roofBase-6));
+    for(let x=cx-half+9+((y-14)%14?4:0);x<cx+half-8;x+=17){
+      r(x,y,6,1,roofDark);r(x+4,y-2,1,2,roofDark);
+    }
+  }
+  r(1,roofBase+2,w-2,2,wood);r(3,roofBase+2,w-6,1,'#bc8c59');
   if(cold){r(2,roofBase-1,w-4,3,'#dce8df');r(5,roofBase-2,w-11,1,'#f4f5e7');}
   // Little attic window and gable trim give each roof a readable centre.
   r(cx-4,roofBase-12,9,9,roofDark);r(cx-3,roofBase-11,7,6,woodLight);
@@ -156,23 +171,29 @@ function ground(width:number,height:number,season:Season):HTMLCanvasElement{
   r(0,h*.435,w,h,t.ground);
   for(let i=0;i<17;i++)pine(r,w*i/16,h*.49,12+hash(i+88)*Math.min(20,h*.1),blend(t.pine,t.ground,.12),cold);
   for(let i=0;i<10;i++){const x=w*(i+.5)/10;shrub(r,x,h*.515,5+hash(i+77)*4,season);}
-  const nearGrass=blend(t.ground,'#3e7054',cold?.08:.20),lightGrass=blend(t.ground,'#ece5ac',.18);
-  for(let y=Math.round(h*.49);y<h;y+=13)for(let x=2;x<w;x+=19){
+  const nearGrass=blend(t.ground,'#3e7054',cold?.08:.16),lightGrass=blend(t.ground,'#ece5ac',.13);
+  for(let y=Math.round(h*.49);y<h;y+=16)for(let x=2;x<w;x+=23){
     const seed=x*7+y*13;
-    const px=x+hash(seed)*6,py=y+hash(seed+1)*5;
+    const px=x+hash(seed)*12,py=y+hash(seed+1)*8;
     if(((px-cx)/Math.max(1,rx+4))**2+((py-cy)/Math.max(1,ry+3))**2<1||(py>cy&&Math.abs(px-cx)<w*.055))continue;
     if(cold){if(hash(seed+2)>.65){r(px,py,4,1,'#e5eee6');r(px+2,py-1,2,1,'#c7d9d4');}}
-    else if(hash(seed+2)>.52){r(px,py,1,3,nearGrass);r(px-2,py+2,5,1,lightGrass);r(px+2,py+1,1,2,nearGrass);}
+    else if(hash(seed+2)>.64){
+      const variant=Math.floor(hash(seed+3)*3);
+      r(px,py+1,3+variant,1,nearGrass);r(px-1,py,2,1,lightGrass);
+      if(variant===2){r(px+1,py-1,1,2,nearGrass);r(px+4,py+1,2,1,lightGrass);}
+    }
   }
-  // A transparent path mask clips staggered paving stones to plaza and entry road.
+  // Broad dirt planes and sparse pebble clusters keep the plaza calm at 1x.
   const path=surface(w,h),p=brush(path.ctx),edge=blend(t.path,'#687463',.28);
   ellipse(p,cx,cy+1,rx+2,ry+2,'#4c66522b');ellipse(p,cx,cy,rx,ry,edge);
   p(cx-w*.046,cy,w*.092,h-cy,edge);ellipse(p,cx,cy-1,Math.max(1,rx-3),Math.max(2,ry-2),t.path);
   p(cx-w*.046+2,cy,Math.max(1,w*.092-4),h-cy,t.path);
   path.ctx.globalCompositeOperation='source-atop';
-  for(let y=Math.max(0,Math.round(cy-ry-3));y<h;y+=5)for(let x=(y%2)*4-8;x<w;x+=10){
-    const color=blend(t.path,hash(x+y*5)>.5?'#fff4d8':'#8c9077',.10);
-    p(x,y,8,3,color);p(x+1,y,6,1,blend(color,'#fff4dd',.17));
+  for(let y=Math.max(0,Math.round(cy-ry-3));y<h;y+=6)for(let x=-8;x<w;x+=13){
+    const seed=x*13+y*7;if(hash(seed)<.65)continue;
+    const px=x+Math.floor(hash(seed+1)*6),py=y+Math.floor(hash(seed+2)*3);
+    p(px,py,2+Math.floor(hash(seed+3)*3),1,blend(t.path,'#8c9077',.14));
+    p(px+1,py+1,2,1,blend(t.path,'#fff4dd',.20));
   }
   ctx.drawImage(path.canvas,0,0);
   for(const [nx,ny] of [[.055,.88],[.12,.92],[.89,.91],[.96,.85],[.045,.70],[.96,.67]]){
