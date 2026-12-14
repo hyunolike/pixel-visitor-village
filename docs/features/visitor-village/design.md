@@ -439,3 +439,9 @@ The user requested installing pixelfx and improving the blog-installed widget. V
 ## 2026-12-12 동기 렌더 배치
 
 [성능 후속 계획](render-performance-plan.md)의 VV-PERF-001~003을 적용한다. Renderer의 내부 중첩 배치는 렌더 요청만 모아 최외곽 finally에서 한 번 그린다. ticker의 정상 프레임과 독립 이미지/resize 갱신은 유지하며, 재생 상태가 같으면 start/stop과 그리기를 반복하지 않는다. 속성 처리/초기 설정/재생 조건을 배치하고 외부 change/ready 이벤트는 Canvas 갱신 후 발생한다. microtask나 requestAnimationFrame 지연으로 동기 관찰 계약을 바꾸지 않는다.
+
+## 무료 픽셀 제작
+
+사용자의 무료 대안 추천 진행 요청을 기존 PixiJS 원화 개선으로 구현한다. `pixel-art-sprites`의 실루엣/제한 색상/광원 지침을 사용하고 `environment.ts`의 건물/식생/흙길을 다듬는다. 왼쪽 위의 넓은 밝은 면과 오른쪽/처마 아래 음영, 작은 화면에서 읽히는 창과 문, 성긴 지면 군집을 사용한다. 기존 아틀라스와 배치/캐릭터/방문 입력/효과/수명 주기는 유지한다.
+
+삽화 모드는 지면을 별도 래스터로 덮으므로 그 모드에서 달라지는 것은 공유 집과 소품이다. 기본 모드의 지면 개선을 삽화 배경 교체로 설명하지 않는다. Pixelorama는 무료 수동 편집/검수를 위한 보조 도구이며 앱 설치가 제품 검증을 대신하지 않는다. [실행 계획](free-pixel-polish-plan.md).

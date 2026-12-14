@@ -1,5 +1,17 @@
 # 진행 상태
 
+## 2026-12-14 무료 픽셀 도구와 원화 마감
+
+- 운영 `deployment.json`은 `e7e62b5`와 `deploy-20-e7e62b5`를 가리킨다. 앞선 캐릭터16종/14프레임과 렌더 최적화는 운영 반영됐다.
+- 사용자 무료 대안 진행 요청에 따라 `pixel-art-sprites`를 Codex/Claude Code에 연결하고 Pixelorama1.2.4를 공식 해시 확인 후 사용자 Applications에 설치했다.
+- `art/free-pixel-polish`에서 집/식생/기본 흙길의 명암과 작은 반복 무늬를 수정했다. 나무/삽화 배경 원본과 캐릭터/작은 조형물/썸네일/소개 영상은 보존했다.
+- [계획](free-pixel-polish-plan.md), [기본 모드 전후](../../assets/free-pixel-polish/comparison-native.png), [삽화 모드 전후](../../assets/free-pixel-polish/comparison-illustrated.png). 공개 배포/커밋/푸시/PR 전의 로컬 작업이다.
+- 최종 단위180/릴리즈14/Chrome112와 타입/빌드/서식 통과.30개 실제 화면과 원화30개, 소스 보존29개를 확인했다. 독립 코드/시각 검토의 중요한 지적 없음. [검토와 검증 한계](reviews/free-pixel-polish-2026-12-14.md).
+
+후속 “풀리퀘, 배포” 요청으로 검증한 원화를 커밋/푸시하고 main 대상 PR을 생성한다. CI 성공 후 병합해 기존 자동 배포/릴리즈를 실행하고 실제 공개 반영을 확인한다. 위 로컬/미배포 문구는 요청 전 전달 단계의 기록이다.
+
+아래12월12일의 운영/로컬 상태는 해당 시점 기록이다.
+
 2026-12-12 로컬 전달 뒤 사용자가 PR 생성, 병합과 배포를 요청했다. 아래는 그 요청 직전 확인한 운영/로컬 검증 기록이다. 후속 반영의 실제 소스와 성공 여부는 [최신 릴리즈](https://github.com/hyunolike/pixel-visitor-village/releases/latest), [Actions](https://github.com/hyunolike/pixel-visitor-village/actions/workflows/pages.yml)와 공개 [deployment.json](https://pixel-visitor-village.pages.dev/deployment.json)을 기준으로 확인한다.
 
 ## 현재 상태 — 2026-12-12 확인
