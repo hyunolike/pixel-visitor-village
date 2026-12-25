@@ -311,3 +311,11 @@ VV-PERF-001~003과 VV-STATUS-001의 계약/관찰 조건은 [실행 계획](rend
 - VV-ARTFREE-003: 기본/삽화 독립 위젯의 다섯 계절과 320/390/1000px, 준비 상태/팔레트/가로 넘침/오류를 확인한다. 실제 전후 캡처로 변경 범위를 설명하며 공개 배포와 구분한다.
 
 구현과 검사 조건은 [계획](free-pixel-polish-plan.md)을 따른다.
+
+## 2026-11-28 Christmas tree twinkle
+
+The user approved warm asynchronous bulbs, sparse pixel glints and a slow star pulse on the actual installed Christmas tree. VV-TWINKLE-001–005 and suppression/lifecycle acceptance are in [tree-sparkle-design.md](tree-sparkle-design.md). Work remains on main as explicitly requested; commit, push and production deployment are outside this request.
+
+## 2026-12-25 연말과 새해
+
+VV-YEAREND-001~008의 요구사항과 수용 기준은 [연말과 새해 마을 설계](year-end-design.md)에 있다. 켜지는 전구 수는 VV-YEAREND-006이 VV-TWINKLE-001을 대체한다.

@@ -231,7 +231,13 @@ const en: Messages = {
       winter: 'Winter snow',
     },
     visitors: (count) => `${count.toLocaleString('en')} visitors`,
-    guests: { santa: 'Santa (Christmas decoration)', rudolph: 'Rudolph (Christmas decoration)' },
+    guests: {
+      santa: 'Santa (Christmas decoration)',
+      rudolph: 'Rudolph (Christmas decoration)',
+      sheep: 'Sheep (New Year decoration)',
+    },
+    countdown: (days) => `${days} day${days === 1 ? '' : 's'} to New Year`,
+    newYear: 'Happy New Year',
     social: (pairs, reacting) =>
       `${pairs} visitor pair${pairs === 1 ? '' : 's'} ${reacting ? 'exchanging icon balloons' : 'waving'}`,
     today: (count, delta) =>
@@ -330,7 +336,13 @@ const ja: Messages = {
       winter: '冬の雪の広場',
     },
     visitors: (count) => `訪問者 ${count.toLocaleString('ja')}人`,
-    guests: { santa: 'サンタ（クリスマスの飾り）', rudolph: 'ルドルフ（クリスマスの飾り）' },
+    guests: {
+      santa: 'サンタ（クリスマスの飾り）',
+      rudolph: 'ルドルフ（クリスマスの飾り）',
+      sheep: '羊（新年の飾り）',
+    },
+    countdown: (days) => `新年まであと${days}日`,
+    newYear: 'あけましておめでとうございます',
     social: (pairs, reacting) =>
       `キャラクター${pairs}組が${reacting ? 'アイコンの吹き出しで反応' : '手を振る'}`,
     today: (count, delta) =>
@@ -427,7 +439,13 @@ const zh: Messages = {
       winter: '冬日雪景广场',
     },
     visitors: (count) => `访客 ${count.toLocaleString('zh-CN')}人`,
-    guests: { santa: '圣诞老人（圣诞装饰）', rudolph: '鲁道夫（圣诞装饰）' },
+    guests: {
+      santa: '圣诞老人（圣诞装饰）',
+      rudolph: '鲁道夫（圣诞装饰）',
+      sheep: '小羊（新年装饰）',
+    },
+    countdown: (days) => `距离新年还有${days}天`,
+    newYear: '新年快乐',
     social: (pairs, reacting) => `${pairs}对角色${reacting ? '通过图标气泡互动' : '挥手'}`,
     today: (count, delta) =>
       `今日访客 ${count.toLocaleString('zh-CN')}${delta > 0 ? ` (+${delta.toLocaleString('zh-CN')})` : ''}`,

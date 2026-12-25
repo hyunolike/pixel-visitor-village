@@ -445,3 +445,11 @@ The user requested installing pixelfx and improving the blog-installed widget. V
 사용자의 무료 대안 추천 진행 요청을 기존 PixiJS 원화 개선으로 구현한다. `pixel-art-sprites`의 실루엣/제한 색상/광원 지침을 사용하고 `environment.ts`의 건물/식생/흙길을 다듬는다. 왼쪽 위의 넓은 밝은 면과 오른쪽/처마 아래 음영, 작은 화면에서 읽히는 창과 문, 성긴 지면 군집을 사용한다. 기존 아틀라스와 배치/캐릭터/방문 입력/효과/수명 주기는 유지한다.
 
 삽화 모드는 지면을 별도 래스터로 덮으므로 그 모드에서 달라지는 것은 공유 집과 소품이다. 기본 모드의 지면 개선을 삽화 배경 교체로 설명하지 않는다. Pixelorama는 무료 수동 편집/검수를 위한 보조 도구이며 앱 설치가 제품 검증을 대신하지 않는다. [실행 계획](free-pixel-polish-plan.md).
+
+## Christmas tree twinkle structure
+
+Keep the authored tree raster intact. A pure source-local light-frame function and one instance-owned Graphics add warm bulbs/glints immediately above the tree's existing depth. The existing effects elapsed time and playback lifecycle own motion; no texture/image load or second clock is required. Omit the overlay if its matching Christmas source art failed. [Approved design](tree-sparkle-design.md) and [execution plan](tree-sparkle-plan.md).
+
+## 연말과 새해 구조
+
+`src/year-end.ts`의 순수 계산을 위젯이 한국 날짜로 호출하고 렌더러가 배경과 마을 사이의 하늘 레이어에 그린다. 위젯 제거 시 PixiJS 전역 풀은 비우지 않는다. 같은 페이지의 다른 위젯이 함께 쓰기 때문이다. [설계](year-end-design.md).

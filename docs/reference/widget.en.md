@@ -94,7 +94,8 @@ pixel-visitor-village/
 | `count` | `0` | Integer from 0 to 5,000; valid comma formatting such as `1,234` is accepted. Invalid or out-of-range input reports an error and preserves the last valid state. |
 | `season` | `christmas` | `christmas`, `spring`, `summer`, `autumn`, or `winter`. Invalid input preserves the current season. |
 | `paused` | Absent | Its presence pauses animation, including `paused="false"`. Remove the attribute to resume. |
-| `glow` | Enabled | Set `glow="false"` to disable the Christmas tree's glow effect. Bulb colors painted into the image remain. |
+| `glow` | Enabled | Set `glow="false"` to disable the Christmas tree's glow effect. Bulb colors painted into the image remain. Twinkling bulbs grow from 4 to 16 with today's visitor count. |
+| `holiday` | Enabled | With the `christmas` season, shows a New Year countdown on December 26–31 and the year, small fireworks and a zodiac guest (a sheep in 2027) on January 1, Korean time. Set `holiday="off"` to disable. |
 | `refresh-interval` | `0` | Optional checking interval in seconds: `0` disables it; integers from `60` to `3600` enable it. Invalid values preserve the last valid setting. |
 
 ## Visitor notices and optional refresh

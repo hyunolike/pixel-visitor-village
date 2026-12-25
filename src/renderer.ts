@@ -7,12 +7,14 @@ import { createVillageScene,type VillageScenery } from './environment';
 import { CHARACTER_WIDTH, CHARACTER_HEIGHT, CHARACTER_FRAMES, VISITOR_STYLES, VISITOR_FACINGS, visitorPixels } from './characters';
 import { interactionPose, visitorPose, type VisitorPose } from './character-motion';
 import { BUBBLE_WIDTH, BUBBLE_HEIGHT, SOCIAL_EMOTES, socialPixels, getBubbleLayout } from './social-art';
-import { getHolidayLayout, HolidayCameoModel, type HolidayKind } from './holiday-cameo';
+import { CHRISTMAS_GUESTS, getHolidayLayout, HolidayCameoModel, type HolidayKind } from './holiday-cameo';
 import { HOLIDAY_WIDTH, HOLIDAY_HEIGHT, holidayPixels } from './holiday-art';
 import { defaultVillageLabels, type VillageLabels } from './village-labels';
 import { loadEffectArt } from './effect-art';
 import fxMeta from './assets/effects/village-fx.json';
 import { VillageEffects, ambientParticles, effectFrame } from './village-effects';
+import { christmasTreeLights } from './tree-lights';
+import { YearEndFireworks, digitCells, fireworkSparks, litBulbs, newYearGuests, yearSignLayout, type YearEndState, type YearSign } from './year-end';
 type EffectKind=keyof typeof fxMeta.effects;
 
 export class VillageRenderer {
@@ -23,6 +25,15 @@ export class VillageRenderer {
   private background=new Sprite();
   private objects=new Container();
   private tree=new Sprite();
+  private treeLights=new Graphics();
+  private treeLayout={x:0,base:0,size:0};
+  private sky=new Graphics();
+  private fireworks=new YearEndFireworks();
+  private yearEnd:YearEndState={phase:'none'};
+  private yearSign:YearSign|null=null;
+  private dayCheck=0;
+  /** Called about every ten active seconds so an open page can notice a new Korean day. */
+  onDayCheck:(()=>void)|undefined;
   private monument=new Sprite();
   private monumentTexture:Texture|undefined;
   private compactFrames:Texture[][][]=[];
@@ -59,7 +70,7 @@ export class VillageRenderer {
   private cameo=new HolidayCameoModel();
   private guestSprite=new Sprite();
   private guestAtlas:Texture|undefined;
-  private guestFrames:Record<HolidayKind,Texture[]>={santa:[],rudolph:[]};
+  private guestFrames:Record<HolidayKind,Texture[]>={santa:[],rudolph:[],sheep:[]};
   private motionReduced=false;
   private labels:VillageLabels=defaultVillageLabels;
 
@@ -118,9 +129,9 @@ export class VillageRenderer {
         view.bubbles.push(bubble);view.objects.addChild(bubble);
       }
       view.greetingBubble.anchor.set(.5,1);view.greetingBubble.visible=false;view.objects.addChild(view.greetingBubble);
-      const guests=surface(HOLIDAY_WIDTH*2,HOLIDAY_HEIGHT*2);
+      const guests=surface(HOLIDAY_WIDTH*2,HOLIDAY_HEIGHT*3);
       view.guestAtlas=Texture.from(guests.canvas);view.guestAtlas.source.scaleMode='nearest';
-      (['santa','rudolph'] as const).forEach((kind,row)=>{
+      (['santa','rudolph','sheep'] as const).forEach((kind,row)=>{
         for(let pose=0;pose<2;pose++) {
           const image=guests.ctx.createImageData(HOLIDAY_WIDTH,HOLIDAY_HEIGHT);
           image.data.set(holidayPixels(kind,pose));
@@ -133,11 +144,12 @@ export class VillageRenderer {
       for(const texture of view.trees.values())texture.source.scaleMode='nearest';
       view.glowTexture=Texture.from(treeGlow());view.glow.texture=view.glowTexture;
       view.tree.anchor.set(.5,1);view.glow.anchor.set(.5);view.objects.sortableChildren=true;
-      view.objects.addChild(view.tree,view.monument,view.glow);
-      view.effectLayer.eventMode='none';view.app.stage.addChild(view.background,view.objects,view.weather,view.effectLayer);
+      view.treeLights.eventMode='none';
+      view.objects.addChild(view.tree,view.treeLights,view.monument,view.glow);
+      view.effectLayer.eventMode='none';view.sky.eventMode='none';view.app.stage.addChild(view.background,view.sky,view.objects,view.weather,view.effectLayer);
       view.app.canvas.setAttribute('role','img');frame.prepend(view.app.canvas);
       view.app.ticker.maxFPS=30;
-      view.app.ticker.add(ticker=>{if(view.dead)return;model.step(ticker.deltaMS/1000);view.cameo.step(ticker.deltaMS/1000);view.effects.step(ticker.deltaMS/1000);view.renderState();});
+      view.app.ticker.add(ticker=>{if(view.dead)return;model.step(ticker.deltaMS/1000);view.cameo.step(ticker.deltaMS/1000);view.effects.step(ticker.deltaMS/1000);view.fireworks.step(ticker.deltaMS/1000);view.checkDay(ticker.deltaMS/1000);view.renderState();});
       view.resize();void view.installEffects(isCurrent);return view;
     } catch(error) {view.destroy();throw error;}
   }
@@ -193,6 +205,9 @@ export class VillageRenderer {
     this.tree.texture=this.trees.get(this.model.season)!;
     const layout=this.sceneBackdrop?{x:width/2,base:height*.72,size:Math.min(width*.68,height*.58)}:getTreeLayout(width,height);
     this.tree.position.set(layout.x,layout.base);this.tree.width=layout.size;this.tree.height=layout.size;this.tree.zIndex=layout.base;
+    // Match the actual tree in both native and illustrated scenes, including short hosts.
+    this.treeLayout=layout;this.treeLights.zIndex=layout.base+.002;
+    this.yearSign=yearSignLayout(width,height,layout);
     const monument=this.sceneBackdrop?{x:width*.435,base:height*.78,size:Math.min(width*.16,height*.20)}:getMonumentLayout(width,height);
     this.monument.position.set(monument.x,monument.base);this.monument.width=monument.size;this.monument.height=monument.size;this.monument.zIndex=monument.base;
     this.glow.position.set(layout.x,layout.base-layout.size*.35);this.glow.width=layout.size*.85;this.glow.height=layout.size*.85;this.glow.zIndex=layout.base+.01;
@@ -225,6 +240,17 @@ export class VillageRenderer {
   setSceneBackdrop(source:HTMLImageElement|null) {
     if(this.dead||this.sceneBackdrop===source)return;
     this.sceneBackdrop=source;this.setTheme();
+  }
+  setYearEnd(state:YearEndState) {
+    if(this.dead)return;
+    this.yearEnd=state;
+    this.cameo.setKinds(state.phase==='new-year'?newYearGuests(state.year):CHRISTMAS_GUESTS);
+    this.renderOnce();
+  }
+  private checkDay(seconds:number) {
+    this.dayCheck+=seconds;
+    if(this.dayCheck<10)return;
+    this.dayCheck=0;this.onDayCheck?.();
   }
   setGlow(enabled:boolean) {this.glowEnabled=enabled;this.renderOnce();}
   setLabels(labels:VillageLabels) {this.labels=labels;this.renderOnce();}
@@ -295,10 +321,13 @@ export class VillageRenderer {
     const guestDescription=guest?`, ${this.labels.guests[guest.kind]}`:'';
     const pairs=this.model.social.pairs;
     const socialDescription=pairs.length?`, ${this.labels.social(pairs.length,this.bubbles.some(sprite=>sprite.visible))}`:'';
-    const description=`${this.labels.seasons[this.model.season]}, ${this.labels.visitors(this.model.visitors.length)}${guestDescription}${socialDescription}`;
+    const yearEndDescription=this.yearEnd.phase==='countdown'?`, ${this.labels.countdown(this.yearEnd.days)}`:this.yearEnd.phase==='new-year'?`, ${this.labels.newYear} ${this.yearEnd.year}`:'';
+    const description=`${this.labels.seasons[this.model.season]}, ${this.labels.visitors(this.model.visitors.length)}${yearEndDescription}${guestDescription}${socialDescription}`;
     if(this.app.canvas.getAttribute('aria-label')!==description)this.app.canvas.setAttribute('aria-label',description);
     this.glow.visible=this.model.season==='christmas'&&this.glowEnabled;
     this.glow.alpha=.45+Math.sin(this.model.elapsed*.7)*.1;
+    this.renderTreeLights();
+    this.renderSky();
     this.weather.clear();
     const snowy=this.model.season==='christmas'||this.model.season==='winter';
     const petals=this.model.season==='spring'||this.model.season==='autumn';
@@ -313,6 +342,48 @@ export class VillageRenderer {
       this.weather.fill({color:snowy?0xf0f8ee:this.model.season==='spring'?0xf3c4cd:0xa66b45,alpha:snowy?.65:1});
     }
     this.renderEffects();
+  }
+
+  private renderTreeLights(){
+    const lights=this.treeLights;
+    lights.clear();
+    lights.visible=this.model.season==='christmas'&&this.glowEnabled&&this.effects.active&&!this.artFailures.has('christmas');
+    if(!lights.visible)return;
+    // Snap to native pixels: source-sized dots blur away on a 150px-wide blog canvas.
+    const {x:center,base,size}=this.treeLayout,scale=size/180,core=size<60?1:2;
+    for(const light of christmasTreeLights(this.effects.elapsed,litBulbs(this.model.visitors.length))){
+      const {alpha,glint}=light;
+      const x=Math.round(center-size/2+light.x*scale-core/2),y=Math.round(base-size+light.y*scale-core/2);
+      if(light.kind==='star'){
+        lights.rect(x-1,y,core+2,core).rect(x,y-1,core,core+2).fill({color:0xfff0c7,alpha:alpha*.6});
+        lights.rect(x,y,core,core).fill({color:0xfff0c7,alpha});
+        continue;
+      }
+      lights.rect(x-1,y,core+2,core).rect(x,y-1,core,core+2).fill({color:0xedb25d,alpha:alpha*.7});
+      lights.rect(x,y,core,core).fill({color:0xfff0c7,alpha});
+      if(glint>0&&core>1)lights.rect(x-2,y,core+4,1).rect(x,y-2,1,core+4).fill({color:0xfff0c7,alpha:glint*.8});
+    }
+  }
+
+  /** New Year's sky sits behind the tree and houses, inside the scene's upper third. */
+  private renderSky(){
+    const sky=this.sky,state=this.yearEnd;
+    const celebrating=state.phase==='new-year';
+    this.fireworks.setEnabled(celebrating&&this.effects.active);
+    if(!celebrating){if(sky.visible){sky.clear();sky.visible=false;}return;}
+    const {width,height}=this.app.screen,burst=this.fireworks.current,sign=this.yearSign;
+    sky.clear();sky.visible=true;
+    if(burst)for(const {x,y,size,alpha} of fireworkSparks(burst,width,height))
+      sky.rect(x,y,size,size).fill({color:[0xffda8c,0xf09171,0xb4e3db][burst.color],alpha});
+    if(!sign)return;
+    const digits=[...String(state.year)].map(digit=>digitCells(Number(digit)));
+    // The dark offset keeps cream numerals readable over stars, sparks and snow.
+    for(const [offset,color] of [[1,0x293d36],[0,0xffda8c]] as const) {
+      digits.forEach((cells,i)=>{
+        for(const cell of cells)sky.rect(sign.xs[i]+cell.x*sign.scale+offset,sign.y+cell.y*sign.scale+offset,sign.scale,sign.scale);
+      });
+      sky.fill({color});
+    }
   }
 
   private renderEffects(){
@@ -361,7 +432,8 @@ export class VillageRenderer {
   destroy() {
     if(this.dead)return;this.dead=true;
     this.clearScenery();
-    if(this.initialized)this.app.destroy(true,{children:true});
+    // `true` would also release PixiJS's page-wide pools that neighboring widgets still use.
+    if(this.initialized)this.app.destroy({removeView:true},{children:true});
     for(const frames of Object.values(this.effectFrames))for(const texture of frames)texture.destroy();
     this.effectAtlas?.destroy(true);this.effectFrames={};this.ambientSprites=[];
     this.backgroundTexture?.destroy(true);this.glowTexture?.destroy(true);
@@ -372,7 +444,7 @@ export class VillageRenderer {
     for(const texture of this.bubbleFrames)texture.destroy();
     this.bubbleAtlas?.destroy(true);this.bubbleFrames=[];this.bubbles=[];
     for(const texture of Object.values(this.guestFrames).flat())texture.destroy();
-    this.guestAtlas?.destroy(true);this.guestFrames={santa:[],rudolph:[]};
+    this.guestAtlas?.destroy(true);this.guestFrames={santa:[],rudolph:[],sheep:[]};
     for(const texture of this.trees.values())texture.destroy(true);
     this.people=[];this.frames=[];this.trees.clear();
   }

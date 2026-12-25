@@ -599,10 +599,12 @@ test('the village and demo use square corners throughout their frames and contro
   }
 });
 
+// Christmas behavior outside the automatic year-end period, whatever day the suite runs.
+const ordinaryDecember=new Date('2026-12-10T03:00:00Z');
 for(const [seed,name] of [[.1,'산타'],[.9,'루돌프']] as const) {
   test(`${name} appears temporarily as decoration without changing the visitor count`,async({page},testInfo)=>{
     await page.addInitScript(seed=>{Math.random=()=>seed;},seed);
-    await page.clock.install();await waitReady(page);
+    await page.clock.install({time:ordinaryDecember});await waitReady(page);
     const village=page.locator('visitor-village').first(),canvas=village.locator('canvas');
     const ids=(await state(page)).people.map((person:any)=>person.id);
     await expect(canvas).not.toHaveAttribute('aria-label',/산타|루돌프/);
@@ -619,7 +621,7 @@ for(const [seed,name] of [[.1,'산타'],[.9,'루돌프']] as const) {
 
 test('Christmas guests freeze offscreen and disappear for reduced motion or another season',async({page})=>{
   await page.addInitScript(()=>{Math.random=()=>.25;});
-  await page.clock.install();await waitReady(page);
+  await page.clock.install({time:ordinaryDecember});await waitReady(page);
   const village=page.locator('visitor-village').first(),canvas=village.locator('canvas');
   await page.clock.runFor(8500);await expect(canvas).toHaveAttribute('aria-label',/산타/);
   await village.evaluate(el=>el.style.marginTop='2200px');
@@ -1269,6 +1271,7 @@ test('installer settings and code generation work with the keyboard', async ({pa
 for (const motion of ['reduce', 'no-preference'] as const) {
   test(`installer canvas stays localized across frames, seasons and languages with motion ${motion}`, async ({page}) => {
     await page.emulateMedia({reducedMotion: motion});
+    await page.clock.setFixedTime(ordinaryDecember);
     await page.goto('/install.html?lang=en');
     await page.waitForFunction(() => (document.querySelector('#preview-village') as any)?.ready);
     const canvas = page.locator('#preview-village canvas');
@@ -1669,4 +1672,245 @@ test('two loaded effects instances retain live independent textures after neighb
   await first.evaluate(el=>el.remove());await second.evaluate(el=>el.setAttribute('effects','off'));
   const without=await canvas.screenshot(options);expect(without).not.toEqual(before);
   await second.evaluate(el=>el.removeAttribute('effects'));expect(await canvas.screenshot(options)).toEqual(before);
+});
+
+// Isolate the actual tree overlay in compositor screenshots. Existing weather and
+// whole-tree glow are detached so they cannot make a missing twinkle test pass.
+const prepareTreeLights=async(page:Page)=>{
+  await page.goto('/examples/blog.html');
+  const widget=page.locator('visitor-village');
+  await page.waitForFunction(()=>Boolean((document.querySelector('visitor-village') as any)?.ready));
+  await widget.evaluate((el:any)=>{el.setAttribute('paused','');el.setAttribute('count','0');el.setAttribute('season','christmas');});
+  await expect(widget).toHaveAttribute('data-scene-season','christmas');
+  await widget.evaluate((el:any)=>{
+    const view=el.view;
+    for(const layer of [view.glow,view.weather,view.effectLayer])layer.removeFromParent();
+    view.effects.elapsed=0;view.renderOnce();
+  });
+  return widget;
+};
+const treePicture=(page:Page)=>page.locator('visitor-village canvas').first().screenshot({style:'.notice,.repository,.status,.name{visibility:hidden!important}'});
+const setTreeTime=async(page:Page,time:number)=>page.locator('visitor-village').first().evaluate((el:any,time)=>{el.view.effects.elapsed=time;el.view.renderOnce();},time);
+
+test('Christmas tree bulbs change real standalone pixels and honor effect suppression',async({page})=>{
+  const widget=await prepareTreeLights(page);
+  const initial=await treePicture(page);
+  await setTreeTime(page,1.2);const lit=await treePicture(page);
+  expect(lit).not.toEqual(initial);
+  await widget.evaluate(el=>el.setAttribute('effects','off'));
+  const off=await treePicture(page);expect(off).not.toEqual(lit);
+  await setTreeTime(page,2.4);expect(await treePicture(page)).toEqual(off);
+  await widget.evaluate(el=>el.removeAttribute('effects'));
+  await setTreeTime(page,1.2);expect(await treePicture(page)).toEqual(lit);
+  await widget.evaluate(el=>el.setAttribute('glow','false'));expect(await treePicture(page)).toEqual(off);
+  await widget.evaluate(el=>el.removeAttribute('glow'));expect(await treePicture(page)).toEqual(lit);
+  await page.emulateMedia({reducedMotion:'reduce'});expect(await treePicture(page)).toEqual(off);
+  await page.emulateMedia({reducedMotion:'no-preference'});expect(await treePicture(page)).toEqual(lit);
+  for(const season of ['spring','summer','autumn','winter']){
+    await widget.evaluate((el,season)=>el.setAttribute('season',season),season);
+    await expect(widget).toHaveAttribute('data-scene-season',season);
+    const still=await treePicture(page);await setTreeTime(page,1.2);
+    expect(await treePicture(page)).toEqual(still);
+  }
+});
+
+test('Christmas tree lights follow actual tree geometry and freeze on pause and offscreen',async({page})=>{
+  const widget=await prepareTreeLights(page);
+  for(const width of [320,390,1000]){
+    await page.setViewportSize({width,height:900});
+    for(const illustrated of [true,false]){
+      await widget.evaluate((el,illustrated)=>el.toggleAttribute('illustrated',illustrated),illustrated);
+      await expect(widget).toHaveAttribute('data-scene-state',illustrated?'ready':'default');
+      const bounds=await widget.evaluate((el:any)=>{const v=el.view,b=v.treeLights.getBounds(),t=v.tree;return {inside:b.minX>=t.x-t.width/2-.01&&b.maxX<=t.x+t.width/2+.01&&b.minY>=t.y-t.height-.01&&b.maxY<=t.y+.01,depth:v.treeLights.parent===v.objects&&v.treeLights.zIndex>t.zIndex&&v.treeLights.zIndex<t.zIndex+.01};});
+      expect(bounds).toEqual({inside:true,depth:true});
+      const before=await treePicture(page);await page.waitForTimeout(120);expect(await treePicture(page)).toEqual(before);
+    }
+  }
+  await widget.evaluate(el=>{el.style.height='60px';el.setAttribute('count','24');});
+  await expect.poll(()=>widget.locator('canvas').evaluate(el=>(el as HTMLCanvasElement).height)).toBe(30);
+  expect(await widget.evaluate((el:any)=>{const b=el.view.treeLights.getBounds(),s=el.view.app.screen;return b.minX>=0&&b.maxX<=s.width&&b.minY>=0&&b.maxY<=s.height;})).toBe(true);
+  await widget.evaluate(el=>{el.style.height='420px';el.setAttribute('count','0');el.removeAttribute('paused');});
+  await expect(widget.locator('canvas')).toHaveAttribute('data-effects','christmas');
+  const elapsed=()=>widget.evaluate((el:any)=>el.view.effects.elapsed);
+  const start=await elapsed();await expect.poll(elapsed).toBeGreaterThan(start);
+  await widget.evaluate(el=>el.setAttribute('paused',''));const paused=await elapsed();
+  await page.waitForTimeout(120);expect(await elapsed()).toBe(paused);
+  await widget.evaluate(el=>{el.style.display='none';el.removeAttribute('paused');});
+  await expect(widget.locator('canvas')).toHaveAttribute('data-effects','paused');
+  const hidden=await elapsed();await page.waitForTimeout(120);expect(await elapsed()).toBe(hidden);
+  await widget.evaluate(el=>el.style.display='block');await expect.poll(elapsed).toBeGreaterThan(hidden);
+});
+
+for(const failed of ['effects','tree'] as const){
+  test(`Christmas tree lights handle a failed ${failed} image without losing the village`,async({page})=>{
+    const filename=failed==='effects'?'effects/village-fx.png':'cozy/tree-christmas.png';
+    const source='data:image/png;base64,'+readFileSync(new URL('../src/assets/'+filename,import.meta.url)).toString('base64');
+    await page.addInitScript(source=>{
+      const NativeImage=window.Image;
+      window.Image=new Proxy(NativeImage,{construct(target,args){const image=Reflect.construct(target,args) as HTMLImageElement,descriptor=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src')!;Object.defineProperty(image,'src',{set(value:string){if(value===source)queueMicrotask(()=>image.dispatchEvent(new Event('error')));else descriptor.set!.call(image,value)},get(){return descriptor.get!.call(image)}});return image}});
+    },source);
+    const widget=await prepareTreeLights(page);
+    const before=await treePicture(page);await setTreeTime(page,1.2);const after=await treePicture(page);
+    if(failed==='effects'){
+      await expect(widget.locator('canvas')).toHaveAttribute('data-effects','fallback');
+      expect(after).not.toEqual(before);
+    }else{
+      expect(after).toEqual(before);
+      expect(await widget.evaluate((el:any)=>el.view.assetErrorAttribute)).toBe('tree');
+    }
+    expect(await widget.evaluate((el:any)=>({ready:el.ready,count:el.visitorCount}))).toEqual({ready:true,count:0});
+  });
+}
+
+test('Christmas tree lights survive neighbor disposal and reconnect without duplicate overlays',async({page})=>{
+  const first=(await prepareTreeLights(page)).first();
+  await page.evaluate(()=>{const el=document.createElement('visitor-village');el.id='tree-neighbor';el.setAttribute('count','0');el.setAttribute('season','christmas');el.setAttribute('illustrated','');el.setAttribute('paused','');el.style.cssText='position:fixed;left:0;top:0;width:520px;height:420px;z-index:9999';document.body.append(el);});
+  const neighbor=page.locator('#tree-neighbor'),canvas=neighbor.locator('canvas');
+  await expect(neighbor).toHaveAttribute('data-scene-state','ready');
+  await expect.poll(()=>neighbor.evaluate((el:any)=>Boolean(el.ready))).toBe(true);
+  const snapshot=async()=>{
+    await neighbor.evaluate((el:any)=>{const view=el.view;for(const layer of [view.glow,view.weather,view.effectLayer])layer.removeFromParent();view.effects.elapsed=1.2;view.renderOnce();});
+    return canvas.screenshot({style:'.notice,.repository,.status,.name{visibility:hidden!important}'});
+  };
+  const before=await snapshot();
+  await first.evaluate(el=>el.remove());expect(await snapshot()).toEqual(before);
+  await neighbor.evaluate(el=>{el.remove();document.body.append(el);});
+  await expect.poll(()=>neighbor.evaluate((el:any)=>Boolean(el.ready))).toBe(true);
+  expect(await snapshot()).toEqual(before);
+  expect(await neighbor.evaluate((el:any)=>el.view.objects.children.filter((child:any)=>child===el.view.treeLights).length)).toBe(1);
+});
+
+test('native Tistory screenshot fixture twinkles as a standalone widget on a different blog origin',async({page})=>{
+  const response=await page.request.get('/examples/tistory.html');expect(response.status()).toBe(200);
+  const fixture=(await response.text()).replace('src="../widget/visitor-village.js"',`src="${appOrigin()}/widget/visitor-village.js"`);
+  expect(fixture).not.toContain(' illustrated');expect(fixture).not.toContain('data-map-scene');
+  const server=createServer((_request,response)=>{response.writeHead(200,{'Content-Type':'text/html;charset=utf-8'});response.end(fixture);});
+  await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const requested:string[]=[];page.on('request',request=>{if(request.url().startsWith(appOrigin()+'/assets/'))requested.push(request.url())});
+  try{
+    const {port}=server.address() as {port:number};await page.setViewportSize({width:704,height:1000});
+    await page.goto(`http://127.0.0.1:${port}/`);
+    await page.waitForFunction(()=>Boolean((document.querySelector('visitor-village') as any)?.ready));
+    const widget=page.locator('visitor-village');
+    expect(await widget.evaluate((el:any)=>el.view.sceneBackdrop)).toBeNull();
+    expect(await widget.evaluate((el:any)=>({count:el.visitorCount,season:el.season,illustrated:el.hasAttribute('illustrated')}))).toEqual({count:6,season:'christmas',illustrated:false});
+    const box=(await widget.boundingBox())!;expect(box.width).toBe(300);expect(box.height).toBe(420);
+    await expect(widget.locator('.repository')).toHaveCount(0);
+    await widget.evaluate((el:any)=>{el.setAttribute('paused','');const v=el.view;for(const layer of [v.glow,v.weather,v.effectLayer])layer.removeFromParent();v.effects.elapsed=0;v.renderOnce();});
+    const before=await treePicture(page);await setTreeTime(page,1.2);const after=await treePicture(page);expect(after).not.toEqual(before);
+    await widget.evaluate(el=>el.setAttribute('glow','false'));expect(await treePicture(page)).not.toEqual(after);
+    for(const width of [320,390]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);}
+    expect(requested).toEqual([]);
+  }finally{await new Promise<void>(resolve=>server.close(()=>resolve()));}
+});
+
+const openYearEnd=async(page:Page,time:string,{illustrated=false,width=1024}={})=>{
+  await page.clock.install({time:new Date(time)});
+  await page.setViewportSize({width,height:900});
+  await page.goto('/examples/tistory.html');
+  await page.waitForFunction(()=>Boolean((document.querySelector('visitor-village') as any)?.ready));
+  const widget=page.locator('visitor-village');
+  if(illustrated){await widget.evaluate(el=>el.setAttribute('illustrated',''));await expect(widget).toHaveAttribute('data-scene-state','ready');}
+  return widget;
+};
+const skyState=(widget:ReturnType<Page['locator']>)=>widget.evaluate((el:any)=>({sky:el.view.sky.visible,firework:Boolean(el.view.fireworks.current),sign:Boolean(el.view.yearSign),name:el.shadowRoot.querySelector('.name').textContent}));
+
+test('year end counts down, turns at Korean midnight while open and ends after January 1',async({page})=>{
+  const widget=await openYearEnd(page,'2026-12-31T14:59:30Z'),canvas=widget.locator('canvas');
+  await expect(widget.locator('.name')).toHaveText('새해까지 1일');
+  await expect(canvas).toHaveAttribute('aria-label',/새해까지 1일/);
+  expect((await skyState(widget)).sky).toBe(false);
+  // Fake frames may arrive slower than real ones, so allow extra active time.
+  for(let i=0;i<8&&(await skyState(widget)).name!=='새해 복 많이 받으세요';i++)await page.clock.runFor(10_000);
+  expect(await skyState(widget)).toMatchObject({sky:true,sign:true,name:'새해 복 많이 받으세요'});
+  await expect(canvas).toHaveAttribute('aria-label',/새해 복 많이 받으세요 2027/);
+  expect(await widget.evaluate((el:any)=>el.visitorCount)).toBe(6);
+  await page.clock.setSystemTime(new Date('2027-01-01T15:00:01Z'));
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  expect(await skyState(widget)).toMatchObject({sky:false,name:'크리스마스 광장'});
+});
+
+test('New Year shows fireworks and only the sheep guest without changing visitors',async({page})=>{
+  await page.addInitScript(()=>{Math.random=()=>.1;});
+  const widget=await openYearEnd(page,'2027-01-01T03:00:00Z'),canvas=widget.locator('canvas');
+  let fired=false,sheep=false;
+  for(let i=0;i<60&&!(fired&&sheep);i++){
+    await page.clock.runFor(500);
+    fired||=(await skyState(widget)).firework;
+    const label=(await canvas.getAttribute('aria-label'))!;
+    expect(label).not.toMatch(/산타|루돌프/);sheep||=label.includes('양 (새해 장식)');
+  }
+  expect({fired,sheep}).toEqual({fired:true,sheep:true});
+  expect(await widget.evaluate((el:any)=>el.visitorCount)).toBe(6);
+});
+
+test('New Year decorations honor holiday, effects, reduced motion and other seasons',async({page})=>{
+  const widget=await openYearEnd(page,'2027-01-01T03:00:00Z');
+  await widget.evaluate(el=>el.setAttribute('paused',''));
+  const setBurst=()=>widget.evaluate((el:any)=>{el.view.fireworks.setEnabled(true);el.view.fireworks.burst={x:.5,y:.5,color:0,age:.7};el.view.renderOnce();});
+  await setBurst();expect(await skyState(widget)).toMatchObject({sky:true,firework:true});
+  await page.clock.runFor(5000);expect((await skyState(widget)).firework).toBe(true);
+  await widget.evaluate(el=>el.setAttribute('effects','off'));
+  expect(await skyState(widget)).toMatchObject({sky:true,firework:false,name:'새해 복 많이 받으세요'});
+  await widget.evaluate(el=>el.removeAttribute('effects'));await setBurst();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect.poll(()=>skyState(widget)).toMatchObject({sky:true,firework:false});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await widget.evaluate(el=>el.setAttribute('holiday','off'));
+  expect(await skyState(widget)).toMatchObject({sky:false,firework:false,name:'크리스마스 광장'});
+  await widget.evaluate(el=>el.removeAttribute('holiday'));expect((await skyState(widget)).sky).toBe(true);
+  await widget.evaluate(el=>el.setAttribute('season','winter'));
+  expect(await skyState(widget)).toMatchObject({sky:false,firework:false,name:'눈이 쌓인 겨울 광장'});
+});
+
+test('New Year sky stays inside native, illustrated and short widgets and survives reconnect',async({page},testInfo)=>{
+  const widget=await openYearEnd(page,'2027-01-01T03:00:00Z');
+  await widget.evaluate(el=>{el.setAttribute('paused','');(el.parentElement as HTMLElement).style.width='calc(100% - 32px)';el.style.height='420px';});
+  for(const width of [320,390,1000])for(const illustrated of [false,true]){
+    await page.setViewportSize({width,height:900});
+    await widget.evaluate((el,on)=>el.toggleAttribute('illustrated',on),illustrated);
+    if(illustrated)await expect(widget).toHaveAttribute('data-scene-state','ready');
+    else expect(await widget.evaluate((el:any)=>el.view.sceneBackdrop)).toBeNull();
+    await expect.poll(()=>widget.evaluate((el:any)=>el.view.app.screen.width===Math.round(el.clientWidth/2))).toBe(true);
+    await widget.evaluate((el:any)=>{el.closeNotice();el.view.fireworks.setEnabled(true);el.view.fireworks.burst={x:.12,y:.5,color:0,age:.8};el.view.renderOnce();});
+    const bounds=await widget.evaluate((el:any)=>{const b=el.view.sky.getBounds(),s=el.view.app.screen;return {inside:b.minX>=0&&b.maxX<=s.width&&b.minY>=0&&b.maxY<=s.height*.34,sign:Boolean(el.view.yearSign)};});
+    expect(bounds).toEqual({inside:true,sign:true});
+    await widget.screenshot({path:testInfo.outputPath(`new-year-${width}-${illustrated?'illustrated':'native'}.png`),style:'.notice{visibility:hidden!important}.name{visibility:visible!important}'});
+  }
+  await widget.evaluate(el=>{el.style.height='60px';});
+  await expect.poll(()=>widget.evaluate((el:any)=>el.view.yearSign)).toBeNull();
+  await widget.evaluate(el=>{el.style.height='420px';const parent=el.parentElement!;el.remove();parent.append(el);});
+  await expect.poll(()=>widget.evaluate((el:any)=>Boolean(el.ready))).toBe(true);
+  expect(await skyState(widget)).toMatchObject({sky:true,sign:true,name:'새해 복 많이 받으세요'});
+});
+
+test('more visitors today light more tree bulbs in the real widget',async({page})=>{
+  const widget=await prepareTreeLights(page);await setTreeTime(page,1.2);
+  const four=await treePicture(page);
+  const instructions=()=>widget.evaluate((el:any)=>el.view.treeLights.context.instructions.length);
+  const few=await instructions();
+  await widget.evaluate(el=>el.setAttribute('count','100'));await setTreeTime(page,1.2);
+  expect(await instructions()).toBeGreaterThan(few);
+  // The change must be legible, not merely present: compare only the tree overlay's own pixels.
+  const overlayArea=(count:number)=>widget.evaluate((el:any,count)=>{el.setAttribute('count',String(count));el.view.effects.elapsed=1.2;el.view.renderOnce();const v=el.view,p=v.app.renderer.extract.pixels({target:v.treeLights}).pixels;let lit=0;for(let i=3;i<p.length;i+=4)if(p[i]>120)lit++;return lit;},count);
+  const small=await overlayArea(0);expect(await overlayArea(100)).toBeGreaterThan(small*2.5);
+  await widget.evaluate(el=>el.setAttribute('count','0'));await setTreeTime(page,1.2);
+  expect(await instructions()).toBe(few);expect(await treePicture(page)).toEqual(four);
+});
+
+test('removing one New Year widget never breaks the remaining widget',async({page})=>{
+  const failures:string[]=[];page.on('pageerror',error=>failures.push(error.message));
+  await openYearEnd(page,'2027-01-01T03:00:00Z');
+  await page.evaluate(()=>{const second=document.createElement('visitor-village');second.id='second';second.setAttribute('count','1');second.style.height='300px';document.body.append(second);});
+  await page.waitForFunction(()=>Boolean((document.querySelector('#second') as any)?.ready));
+  const redraw=()=>page.locator('visitor-village').first().evaluate((el:any)=>{
+    el.setAttribute('paused','');const view=el.view;
+    try{for(const burst of [null,{x:.5,y:.5,color:0,age:.7},null,{x:.2,y:.5,color:1,age:.7}]){view.fireworks.setEnabled(true);view.fireworks.burst=burst;view.treeLights.visible=true;el.setAttribute('count',burst?'100':'0');view.renderOnce();}}
+    catch(error){return String(error);}
+    return '';
+  });
+  expect(await redraw()).toBe('');
+  await page.locator('#second').evaluate(el=>el.remove());
+  expect(await redraw()).toBe('');await page.clock.runFor(500);
+  expect(failures).toEqual([]);
 });

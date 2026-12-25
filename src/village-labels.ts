@@ -10,7 +10,9 @@ export interface VillageLabels {
   assetWarning: string;
   seasons: Record<Season, string>;
   visitors: (count: number) => string;
-  guests: {santa: string; rudolph: string};
+  guests: {santa: string; rudolph: string; sheep: string};
+  countdown: (days: number) => string;
+  newYear: string;
   social: (pairs:number,reacting:boolean)=>string;
   today: (count: number, delta: number) => string;
   recent: (count: number) => string;
@@ -27,7 +29,9 @@ export const defaultVillageLabels: VillageLabels = {
     summer: themes.summer.name, autumn: themes.autumn.name, winter: themes.winter.name,
   },
   visitors: count => `방문자 ${count}명`,
-  guests: {santa: '산타 (크리스마스 장식)', rudolph: '루돌프 (크리스마스 장식)'},
+  guests: {santa: '산타 (크리스마스 장식)', rudolph: '루돌프 (크리스마스 장식)', sheep: '양 (새해 장식)'},
+  countdown: days => `새해까지 ${days}일`,
+  newYear: '새해 복 많이 받으세요',
   social: (pairs,reacting)=>`캐릭터 ${pairs}쌍 ${reacting?'말풍선 반응':'손 인사'}`,
   today: (count, delta) => `오늘 방문 ${count.toLocaleString('ko-KR')}${delta > 0 ? ` (+${delta.toLocaleString('ko-KR')})` : ''}`,
   recent: count => `최근 확인 ${count.toLocaleString('ko-KR')}`,

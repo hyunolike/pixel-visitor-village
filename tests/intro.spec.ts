@@ -9,7 +9,8 @@ test('the intro shows a poster and plays muted inline when visible',async({page}
   await video.scrollIntoViewIfNeeded();
   await expect.poll(()=>video.evaluate((element:HTMLVideoElement)=>element.currentTime)).toBeGreaterThan(.1);
   await page.setViewportSize({width:320,height:850});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  // Map signs use ResizeObserver; check the settled mobile layout after the viewport changes.
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test('reduced motion keeps the poster still and permits manual playback',async({page})=>{

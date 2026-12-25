@@ -187,6 +187,13 @@ describe('decorative Christmas guests',()=>{
     advance(model,19.5);expect(model.guest).toBeNull();
     advance(model,1);expect(model.guest?.kind).toBe('santa');
   });
+  it('swaps the cast without leaving the previous guest behind',()=>{
+    const model=new HolidayCameoModel(()=>0);model.setEnabled(true);
+    advance(model,4.2);expect(model.guest?.kind).toBe('santa');
+    model.setKinds(['sheep']);expect(model.guest).toBeNull();
+    advance(model,4.2);expect(model.guest?.kind).toBe('sheep');
+    model.setKinds([]);advance(model,60);expect(model.guest).toBeNull();
+  });
   it('can independently choose Rudolph on the other side of the plaza',()=>{
     const model=new HolidayCameoModel(()=>.99);model.setEnabled(true);
     advance(model,7.9);expect(model.guest).toBeNull();
