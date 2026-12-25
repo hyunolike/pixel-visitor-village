@@ -22,6 +22,8 @@ Visitor counts in the video and demo are demonstration inputs.
 
 - Display today's aggregate count as 0–5,000 pixel characters.
 - Choose Christmas, spring, summer, autumn or winter scenery.
+- In the Christmas scenery, more tree lights turn on as today's visitor count grows.
+- The Christmas scenery counts down to New Year from December 26 and shows fireworks and decorations on January 1 (Korean time). Set `holiday="off"` to disable this.
 - Watch characters walk and greet each other, with pause and reduced-motion support.
 
 ## Installation
