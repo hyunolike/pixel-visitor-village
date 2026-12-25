@@ -6,11 +6,12 @@ import { parseRefreshInterval, visitorRefresh, type RefreshResult } from './visi
 import { defaultVillageLabels, type VillageLabels } from './village-labels';
 import { setupMapScene } from './map-scene';
 import { shouldCelebrateArrival } from './village-effects';
+import { yearEndState, type YearEndState } from './year-end';
 
 interface PendingNotice {snapshot:CountSnapshot;notice:CountNotice;fresh:boolean}
 
 export class VisitorVillage extends HTMLElement {
-  static observedAttributes=['count','season','paused','glow','refresh-interval','interactive','illustrated','data-map-scene','effects'];
+  static observedAttributes=['count','season','paused','glow','refresh-interval','interactive','illustrated','data-map-scene','effects','holiday'];
   private greetingCursor=0;
   private model=new VillageModel();
   private view:VillageRenderer|undefined;
@@ -31,6 +32,7 @@ export class VisitorVillage extends HTMLElement {
   private resizeObserver:ResizeObserver|undefined;
   private intersectionObserver:IntersectionObserver|undefined;
   private visible=true;
+  private yearEnd:YearEndState={phase:'none'};
   private motion:MediaQueryList|undefined;
   private errors=new Map<string,string>();
   private loadError='';
@@ -85,7 +87,7 @@ export class VisitorVillage extends HTMLElement {
     this.localizedLabels=labels;
     this.frame.setAttribute('aria-label',labels.region);
     this.view?.setLabels(labels);
-    this.nameLabel.textContent=labels.seasons[this.model.season];
+    this.refreshYearEnd();
     if(this.shownNotice)this.renderNotice(this.shownNotice);
     else this.notice.textContent='';
     this.showStatus();
@@ -104,6 +106,13 @@ export class VisitorVillage extends HTMLElement {
   private updateView(update:()=>void) {
     if(this.view)this.view.batchUpdates(update);
     else update();
+  }
+  /** Re-evaluate the Korean date; the installed Christmas season changes itself at year end. */
+  private refreshYearEnd(){
+    const next:YearEndState=this.season==='christmas'&&this.getAttribute('holiday')!=='off'?yearEndState(koreanDay(new Date())):{phase:'none'};
+    if(JSON.stringify(next)!==JSON.stringify(this.yearEnd)){this.yearEnd=next;this.view?.setYearEnd(next);}
+    const name=next.phase==='countdown'?this.labels.countdown(next.days):next.phase==='new-year'?this.labels.newYear:this.labels.seasons[this.season];
+    if(this.nameLabel.textContent!==name)this.nameLabel.textContent=name;
   }
   private setupScene(){
     if(this.sceneConnected&&this.isConnected&&!this.sceneCleanup&&(this.hasAttribute('illustrated')||this.hasAttribute('data-map-scene')))
@@ -128,7 +137,7 @@ export class VisitorVillage extends HTMLElement {
           this.refreshError='';
           if(this.isConnected)visitorRefresh.subscribe(this.onRefresh,this.refreshSeconds);
         }
-        this.errors.delete(attribute);this.nameLabel.textContent=this.labels.seasons[this.model.season];
+        this.errors.delete(attribute);
         if(attribute==='season')this.view?.setTheme();
         if(attribute==='glow')this.view?.setGlow(value!=='false');
         if(attribute==='effects')this.view?.setEffectsEnabled(value!=='off');
@@ -149,14 +158,14 @@ export class VisitorVillage extends HTMLElement {
     this.visible=false;this.loadError='';this.showStatus();
     this.motion=matchMedia('(prefers-reduced-motion: reduce)');this.motion.addEventListener('change',this.onMotion);
     document.addEventListener('visibilitychange',this.onVisibility);
-    this.nameLabel.textContent=this.labels.seasons[this.model.season];
+    this.refreshYearEnd();
     visitorRefresh.subscribe(this.onRefresh,this.refreshSeconds);
     void VillageRenderer.create(this.frame,this.model,()=>generation===this.generation&&this.isConnected).then(view=>{
       if(!view)return;
       if(generation!==this.generation||!this.isConnected){view.destroy();return;}
       this.view=view;
       this.updateView(()=>{
-        view.setSceneBackdrop(this.sceneBackdrop);view.setLabels(this.labels);view.setGlow(this.getAttribute('glow')!=='false');view.setEffectsEnabled(this.getAttribute('effects')!=='off');
+        view.setSceneBackdrop(this.sceneBackdrop);view.setLabels(this.labels);view.setYearEnd(this.yearEnd);view.onDayCheck=()=>this.refreshYearEnd();view.setGlow(this.getAttribute('glow')!=='false');view.setEffectsEnabled(this.getAttribute('effects')!=='off');
         this.resizeObserver=new ResizeObserver(()=>{view.resize();this.applyPlayback();});this.resizeObserver.observe(this);
         this.intersectionObserver=new IntersectionObserver(entries=>{this.visible=entries[0]?.isIntersecting??true;this.applyPlayback();});this.intersectionObserver.observe(this);
         if(!this.lastNotice&&!this.pendingNotice)this.queueNotice();
@@ -176,6 +185,7 @@ export class VisitorVillage extends HTMLElement {
   }
   private applyPlayback() {
     this.updateView(()=>{
+      this.refreshYearEnd();
       this.frame.classList.toggle('compact',this.clientHeight<120);
       const visible=!document.hidden&&this.visible&&this.clientWidth>0&&this.clientHeight>0;
       if(!this.arrivalAllowed()){

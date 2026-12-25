@@ -1,0 +1,23 @@
+[
+  {
+    "width": 1000,
+    "errors": [],
+    "overflow": false,
+    "ready": true,
+    "count": 24
+  },
+  {
+    "width": 390,
+    "errors": [],
+    "overflow": false,
+    "ready": true,
+    "count": 24
+  },
+  {
+    "width": 320,
+    "errors": [],
+    "overflow": false,
+    "ready": true,
+    "count": 24
+  }
+]

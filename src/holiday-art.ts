@@ -37,6 +37,22 @@ export function holidayPixels(kind:HolidayKind,frame:number):Uint8ClampedArray {
     r(10,3,10,5,ink);r(11,3,8,4,red);r(12,2,6,2,light);
     r(18,4,6,4,red);r(22,6,4,3,white);
     r(9,7,15,3,white);r(10,7,13,1,'#ffffff');
+  } else if(kind==='sheep') {
+    // A round stepped fleece, dark face, curled horn and a new-year red scarf.
+    const step=frame%2,bob=step?-1:0,shade='#d6dcca',face='#806044';
+    for(const [x,y] of [[8,27],[13,28],[19,28],[23,27]]) {
+      const leg=x+(step?(x<16?1:-1):0);
+      r(leg,y,3,33-y,ink);r(leg,y,2,32-y,face);
+    }
+    r(5,15+bob,19,14,ink);r(3,18+bob,23,8,ink);r(8,13+bob,13,3,ink);
+    r(6,16+bob,17,12,white);r(4,19+bob,21,6,white);r(9,14+bob,11,3,white);
+    r(6,25+bob,17,3,shade);r(4,23+bob,3,2,shade);
+    for(const [x,y] of [[8,18],[13,17],[11,22],[16,21],[7,22]]){r(x,y+bob,3,1,shade);r(x+2,y+1+bob,1,1,shade);}
+    r(20,9+bob,9,13,ink);r(21,10+bob,7,11,face);r(22,14+bob,6,6,brown);
+    r(19,7+bob,9,5,ink);r(20,8+bob,7,3,white);
+    r(18,11+bob,4,6,ink);r(19,12+bob,2,4,'#edc26a');r(20,13+bob,1,2,'#73533c');
+    r(25,13+bob,2,2,ink);r(25,13+bob,1,1,white);r(26,18+bob,2,1,'#df9582');
+    r(19,21+bob,9,3,red);r(19,21+bob,7,1,light);r(22,24+bob,3,4,red);
   } else {
     // Four legs alternate slightly while the body stays on a fixed foot baseline.
     const step=frame%2;

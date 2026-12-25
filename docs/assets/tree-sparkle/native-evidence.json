@@ -1,0 +1,46 @@
+[
+  {
+    "width": 704,
+    "deviceScaleFactor": 1,
+    "errors": [],
+    "overflow": false,
+    "widget": {
+      "count": 6,
+      "season": "christmas",
+      "illustrated": false
+    }
+  },
+  {
+    "width": 390,
+    "deviceScaleFactor": 1,
+    "errors": [],
+    "overflow": false,
+    "widget": {
+      "count": 6,
+      "season": "christmas",
+      "illustrated": false
+    }
+  },
+  {
+    "width": 320,
+    "deviceScaleFactor": 1,
+    "errors": [],
+    "overflow": false,
+    "widget": {
+      "count": 6,
+      "season": "christmas",
+      "illustrated": false
+    }
+  },
+  {
+    "width": 332,
+    "deviceScaleFactor": 2,
+    "errors": [],
+    "overflow": false,
+    "widget": {
+      "count": 6,
+      "season": "christmas",
+      "illustrated": false
+    }
+  }
+]

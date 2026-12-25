@@ -107,10 +107,10 @@ describe('greeting frames and original icon bubbles',()=>{
 });
 
 describe('original Christmas guest artwork',()=>{
-  it('provides distinct Santa and Rudolph poses with a transparent pixel boundary',()=>{
+  it('provides distinct Santa, Rudolph and new-year sheep poses with a transparent pixel boundary',()=>{
     expect([HOLIDAY_WIDTH,HOLIDAY_HEIGHT]).toEqual([32,36]);
     const variants=new Set<string>();
-    for(const kind of ['santa','rudolph'] as const)for(const frame of [0,1]){
+    for(const kind of ['santa','rudolph','sheep'] as const)for(const frame of [0,1]){
       const pixels=holidayPixels(kind,frame);
       expect(pixels).toHaveLength(32*36*4);
       expect([...pixels].filter((_,index)=>index%4===3&&pixels[index]===255).length).toBeGreaterThan(150);
@@ -118,7 +118,7 @@ describe('original Christmas guest artwork',()=>{
       for(let y=0;y<36;y++){expect(pixels[(y*32)*4+3]).toBe(0);expect(pixels[(y*32+31)*4+3]).toBe(0);}
       variants.add(Array.from(pixels).join(','));
     }
-    expect(variants.size).toBe(4);
+    expect(variants.size).toBe(6);
   });
   it('keeps Rudolphs red nose distinct from Santas white beard',()=>{
     const nose=holidayPixels('rudolph',0).slice((17*32+29)*4,(17*32+29)*4+4);
